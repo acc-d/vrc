@@ -482,7 +482,7 @@ async function init(){
     loadHomeExtras();
   }catch(error){
     console.error(error);
-    toast("No se pudo cargar todo. Revisa Supabase o la conexión.");
+    toast("No se pudo cargar todo. Revisa tu conexión e inténtalo de nuevo.");
   }finally{
     hideLoading();
   }

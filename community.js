@@ -292,7 +292,7 @@ async function homePilotCount(){
   try{
     const {data,error}=await supabaseClient.rpc('public_pilot_count');
     if(!error&&Number(data))return Number(data);
-    if(error)console.warn('public_pilot_count:',error.message,'· ejecuta supabase-setup.sql para el número exacto sin sesión');
+    if(error)console.warn('public_pilot_count:',error.message);
     const {count,error:countError}=await supabaseClient.from('profiles').select('id',{count:'exact',head:true});
     if(!countError&&count)return count;
   }catch(e){}

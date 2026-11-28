@@ -499,6 +499,7 @@ const DICT={
 /* ---------- Avisos (toasts) y confirmaciones ---------- */
 'Introduce tu nueva contraseña:':'Enter your new password:',
 'Cambio de contraseña cancelado.':'Password change cancelled.',
+'No se pudo cargar todo. Revisa tu conexión e inténtalo de nuevo.':'Not everything could be loaded. Check your connection and try again.',
 'Contraseña actualizada correctamente.':'Password updated successfully.',
 'Evento no encontrado o todavía no está cargado.':'Event not found or not loaded yet.',
 'No tienes inscripción en esta prueba.':'You are not entered in this rally.',
@@ -512,7 +513,6 @@ const DICT={
 'No hay sesiones con plazas disponibles para esta prueba.':'No sessions with free slots for this rally.',
 'Rellena nombre, apellido, email y contraseña.':'Fill in first name, last name, email and password.',
 'El Steam ID debe tener exactamente 17 dígitos numéricos.':'The Steam ID must be exactly 17 digits.',
-'El Steam ID debe tener exactamente 17 digitos numericos.':'The Steam ID must be exactly 17 digits.',
 'El Steam ID debe tener 17 dígitos.':'The Steam ID must be 17 digits.',
 'Selecciona o escribe la nacionalidad.':'Select or type the nationality.',
 'Selecciona la comunidad autónoma.':'Select the region.',
@@ -571,9 +571,9 @@ const DICT={
 'Ya existe un equipo con ese nombre.':'A team with that name already exists.',
 'El enlace de {} debe empezar por https://':'The {} link must start with https://',
 'Saldrás de "{}" y pasarás a ser team manager de "{}". ¿Continuar?':'You will leave "{}" and become team manager of "{}". Continue?',
-'Esta función todavía no está activada en Supabase (falta ejecutar supabase-setup.sql).':'This feature is not enabled yet. Please contact the organisers.',
-'La subida de imágenes no está activada en Supabase (falta ejecutar supabase-setup.sql). De momento puedes pegar una URL.':'Image uploads are not enabled yet. For now you can paste a URL.',
-'Falta activar las fotos de perfil en Supabase (ejecuta supabase-setup.sql).':'Profile photos are not enabled yet.',
+'Esta función todavía no está disponible. Contacta con la organización.':'This feature is not enabled yet. Please contact the organisers.',
+'La subida de imágenes no está disponible todavía. De momento puedes pegar una URL.':'Image uploads are not enabled yet. For now you can paste a URL.',
+'Las fotos de perfil no están disponibles todavía.':'Profile photos are not available yet.',
 'No se pudieron cargar los pilotos apuntados':'Could not load the entered drivers',
 'Cargando...':'Loading...',
 

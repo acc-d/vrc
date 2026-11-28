@@ -16,7 +16,7 @@ async function accRpc(name,args){
   const {data,error}=await supabaseClient.rpc(name,args||{});
   if(error){
     const missing=/could not find the function|schema cache/i.test(error.message||'');
-    throw new Error(missing?'Esta función todavía no está activada en Supabase (falta ejecutar supabase-setup.sql).':error.message);
+    throw new Error(missing?'Esta función todavía no está disponible. Contacta con la organización.':error.message);
   }
   return data;
 }
@@ -104,7 +104,7 @@ async function uploadImageFile(file,kind){
   const ext=(file.type.split('/')[1]||'png').replace('jpeg','jpg');
   const path=`${currentUser.id}/${kind}-${Date.now()}.${ext}`;
   const {error}=await supabaseClient.storage.from('acc-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-  if(error)throw new Error(/bucket not found/i.test(error.message)?'La subida de imágenes no está activada en Supabase (falta ejecutar supabase-setup.sql). De momento puedes pegar una URL.':'No se pudo subir la imagen: '+error.message);
+  if(error)throw new Error(/bucket not found/i.test(error.message)?'La subida de imágenes no está disponible todavía. De momento puedes pegar una URL.':'No se pudo subir la imagen: '+error.message);
   return supabaseClient.storage.from('acc-media').getPublicUrl(path).data.publicUrl;
 }
 /* Enlaces de "compartir" que no son la imagen en sí: se pasan al enlace directo

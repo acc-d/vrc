@@ -724,7 +724,7 @@ async function saveProfile(){
   // Licencia de piloto y equipo no se tocan aquí: se asignan desde Licencias y con las solicitudes de equipo.
   const u={...currentUser,name:$("profileName").value.trim(),lastName:$("profileLastName").value.trim(),steam:$("profileSteam").value.trim(),teamLicense:$("profileTeamLicense").value.trim(),nationality:nationalityValue("profileNationality","profileNationalityOther"),ccaa:isSpain?$("profileCcaa").value:""};
   if(!u.name||!u.lastName)return toast("Nombre y apellido son obligatorios.");
-  if(!validateSteamId(u.steam))return toast("El Steam ID debe tener exactamente 17 digitos numericos.");
+  if(!validateSteamId(u.steam))return toast("El Steam ID debe tener exactamente 17 dígitos numéricos.");
   if(!u.nationality)return toast("Selecciona o escribe la nacionalidad.");
   if(isSpain&&!u.ccaa)return toast("Selecciona la comunidad autonoma.");
   const update={nombre:u.name,apellido:u.lastName,steam_id:u.steam,licencia_equipo:u.teamLicense,nacionalidad:u.nationality,comunidad_autonoma:u.ccaa};
@@ -733,7 +733,7 @@ async function saveProfile(){
     if(u.avatar!==(currentUser.avatar||""))update.avatar_url=u.avatar||null;
   }
   const {error}=await supabaseClient.from("profiles").update(update).eq("id",currentUser.id);
-  if(error)return toast(/avatar_url/.test(error.message)?"Falta activar las fotos de perfil en Supabase (ejecuta supabase-setup.sql).":error.message);
+  if(error)return toast(/avatar_url/.test(error.message)?"Las fotos de perfil no están disponibles todavía.":error.message);
   currentUser=u;localStorage.setItem("acc_user",JSON.stringify(u));updateUserMenu();
   if(typeof pilotDir!=="undefined")pilotDir.at=0;
   toast("Perfil actualizado.");renderProfileHub();
