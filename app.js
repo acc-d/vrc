@@ -41,9 +41,31 @@ const SUPABASE_URL = "https://qfjdwfwfkhefwrpmigev.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmamR3Zndma2hlZndycG1pZ2V2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3OTY1MDgsImV4cCI6MjA5MzM3MjUwOH0.pqnFfi5Q3VTc6QTcwiOum5kJigg8nGkqDVDj72zUHd0";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+/* Contraseña segura: mínimo 8 caracteres, con minúscula, mayúscula y número. */
+const PASSWORD_RULES={
+  len:pw=>pw.length>=8,
+  lower:pw=>/\p{Ll}/u.test(pw),
+  upper:pw=>/\p{Lu}/u.test(pw),
+  digit:pw=>/\d/.test(pw)
+};
+function passwordProblem(pw){
+  pw=String(pw||'');
+  if(!PASSWORD_RULES.len(pw))return "La contraseña debe tener al menos 8 caracteres.";
+  if(!PASSWORD_RULES.lower(pw))return "La contraseña debe incluir al menos una letra minúscula.";
+  if(!PASSWORD_RULES.upper(pw))return "La contraseña debe incluir al menos una letra mayúscula.";
+  if(!PASSWORD_RULES.digit(pw))return "La contraseña debe incluir al menos un número.";
+  return "";
+}
+function updatePasswordRules(inputId,listId){
+  const pw=$(inputId)?.value||'',list=$(listId); if(!list)return;
+  list.querySelectorAll('[data-rule]').forEach(li=>li.classList.toggle('ok',!!PASSWORD_RULES[li.dataset.rule]?.(pw)));
+}
 supabaseClient.auth.onAuthStateChange(async (event, session)=>{
   if(event==="PASSWORD_RECOVERY"){
-    const newPassword=prompt("Introduce tu nueva contraseña:");
+    let newPassword=prompt("Introduce tu nueva contraseña (mínimo 8 caracteres, con minúscula, mayúscula y número):");
+    while(newPassword&&passwordProblem(newPassword)){
+      newPassword=prompt(passwordProblem(newPassword)+"\nIntroduce tu nueva contraseña (mínimo 8 caracteres, con minúscula, mayúscula y número):");
+    }
     if(!newPassword)return toast("Cambio de contraseña cancelado.");
     const {error}=await supabaseClient.auth.updateUser({password:newPassword});
     if(error)return toast(error.message);
@@ -232,7 +254,7 @@ function teamStandingEvents(championshipId){
 function renderTeamStandingTable(championshipId){
   const champEvents=teamStandingEvents(championshipId);
   const rows=teamStandingRows(championshipId);
-  if(!champEvents.length)return '<div class="standings-empty">Este campeonato todav???a no tiene pruebas.</div>';
+  if(!champEvents.length)return '<div class="standings-empty">Este campeonato todavía no tiene pruebas.</div>';
   const eventRanks={};
   champEvents.forEach(e=>{
     const ranked=rows.map(row=>({teamId:row.teamId,points:Number(row.events[e.id]?.points||0)})).filter(x=>x.points>0).sort((a,b)=>b.points-a.points);
@@ -242,16 +264,16 @@ function renderTeamStandingTable(championshipId){
   const head1=`<tr><th rowspan="2">N&ordm;</th><th rowspan="2">Equipo</th>${champEvents.map(e=>`<th class="event-head" colspan="2">${escapeAttr(e.nombre||e.id)}</th>`).join('')}<th rowspan="2">Total puntos</th></tr>`;
   const head2=`<tr>${champEvents.map(()=>'<th class="sub-head event-start">POS.</th><th class="sub-head">PTOS</th>').join('')}</tr>`;
   const body=rows.map((row,index)=>`<tr><td>${index+1}</td><td class="driver-cell"><b>${escapeAttr(row.name)}</b></td>${champEvents.map(e=>{const result=row.events[e.id]||{};const rank=eventRanks[e.id]?.[row.teamId]||'-';return `<td class="event-start">${rank}</td><td>${escapeAttr(result.label||String(result.points||0))}</td>`}).join('')}<td class="total-cell">${row.total}</td></tr>`).join('');
-  return `<div class="standings-table-wrap"><table class="standings-table"><thead>${head1}${head2}</thead><tbody>${body||`<tr><td colspan="${champEvents.length*2+3}">Todav???a no hay puntos de equipos.</td></tr>`}</tbody></table></div>`;
+  return `<div class="standings-table-wrap"><table class="standings-table"><thead>${head1}${head2}</thead><tbody>${body||`<tr><td colspan="${champEvents.length*2+3}">Todavía no hay puntos de equipos.</td></tr>`}</tbody></table></div>`;
 }
 function renderStandingTable(championshipId,view){
   const champEvents=standingEvents(championshipId,view);
   const rows=standingRows(championshipId,view);
-  if(!champEvents.length)return '<div class="standings-empty">Este campeonato todavï¿½a no tiene pruebas.</div>';
+  if(!champEvents.length)return '<div class="standings-empty">Este campeonato todavía no tiene pruebas.</div>';
   const head1=`<tr><th rowspan="2">N&ordm;</th><th rowspan="2">Piloto</th>${champEvents.map(e=>`<th class="event-head" colspan="2">${escapeAttr(e.nombre||e.id)}</th>`).join('')}<th rowspan="2">Total puntos</th></tr>`;
   const head2=`<tr>${champEvents.map(()=>'<th class="sub-head event-start">POS.</th><th class="sub-head">PTOS</th>').join('')}</tr>`;
   const body=rows.map((row,index)=>`<tr><td>${index+1}</td><td class="driver-cell"><b>${escapeAttr(row.name)}</b></td>${champEvents.map(e=>{const result=row.events[e.id]||{};return `<td class="event-start">${result.label||'-'}</td><td>${result.points||0}</td>`}).join('')}<td class="total-cell">${row.total}</td></tr>`).join('');
-  return `<div class="standings-table-wrap"><table class="standings-table"><thead>${head1}${head2}</thead><tbody>${body||`<tr><td colspan="${champEvents.length*2+3}">Todavï¿½a no hay resultados para esta clasificaciï¿½n.</td></tr>`}</tbody></table></div>`;
+  return `<div class="standings-table-wrap"><table class="standings-table"><thead>${head1}${head2}</thead><tbody>${body||`<tr><td colspan="${champEvents.length*2+3}">Todavía no hay resultados para esta clasificación.</td></tr>`}</tbody></table></div>`;
 }
 function setStandingsChampionship(value){standingsState.selectedChampionshipId=value;standingsState.selectedView='general';renderStandings()}
 function setStandingsView(value){standingsState.selectedView=value;renderStandings()}
@@ -437,7 +459,7 @@ async function recordFileDownloadById(eventId,sessionId,fileKey){
 }
 function renderSessionFiles(event){const entry=getEntry(event.id);if(!entry)return `<div class="notice">Los archivos estarán disponibles cuando te inscribas en una sesión de la prueba</div>`;if(entry.approvalStatus!=="approved")return `<div class="notice">Tu inscripción está pendiente de aprobación. Los archivos estarán disponibles cuando la administración acepte tu inscripción.</div>`;const session=event.sessions.find(s=>s.id===entry.sessionId);const files=event.sessionFiles[entry.sessionId]||[];if(!files.length)return `<div class="notice">Estás inscrito en esta sesión, pero todavía no hay archivos publicados para ella.</div>`;return `<div class="session-file-group"><div class="session-file-title">${session?`${session.name} · ${session.date} · ${session.time}`:"Tu sesión"}</div>${files.map((file,i)=>{const visible=isFileVisible(file),count=getCountdownText(file),fileKey=escapeAttr(String(file.id||file.url||i));return `<div class="file-row"><div class="round-number">${i+1}</div><div class="file-info"><strong>${escapeAttr(file.title)}</strong><span>${escapeAttr(file.description)}${count?`<span class="countdown">${escapeAttr(count)}</span>`:""}</span></div><div class="file-type">Archivo</div>${visible?`<a class="file-btn" href="${escapeAttr(file.url)}" target="_blank" rel="noopener noreferrer" onclick="recordFileDownloadById('${escapeAttr(event.id)}','${escapeAttr(entry.sessionId)}','${fileKey}')">${escapeAttr(file.button)}</a>`:`<span class="file-btn disabled">Próximamente</span>`}</div>`}).join("")}</div>`}
 function openEvent(id){currentEventId=id;const e=events.find(x=>x.id===id);if(!e){toast("Evento no encontrado o todavía no está cargado.");showPage("home");return}const entry=getEntry(id);$("eventContent").innerHTML=`<div class="layout"><div class="stack"><section class="panel"><div class="panel-head"><div class="panel-title">📄 Documentos oficiales</div><div class="panel-kicker">Virtual Rally Championship</div></div><div class="panel-body"><div class="notice">Tablón de anuncios oficial de la prueba.<br><br><div class="doc-actions"><a class="pill-btn primary" href="${e.officialBoardUrl}" target="_blank" rel="noopener noreferrer">Abrir tablón de anuncios</a>${e.skinsUrl?`<a class="pill-btn skins-btn" href="${escapeAttr(e.skinsUrl)}" target="_blank" rel="noopener noreferrer">🎨 Subir skins</a>`:""}</div>${e.skinsUrl?'<small class="doc-hint">Sube la skin de tu coche a la carpeta de Drive de la prueba.</small>':""}</div></div></section><section class="panel"><div class="panel-head"><div class="panel-title">🚦 Sesiones</div></div><div class="panel-body"><div class="notice">Los horarios de las sesiones están adaptados a la zona horaria local de cada participante.</div><table><thead><tr><th>#</th><th>Fecha y hora</th><th>Plazas</th><th>Estado</th><th>Inscripción</th></tr></thead><tbody>${e.sessions.map((s,i)=>`<tr><td>${i+1}</td><td><strong>${s.date}</strong><br><span style="color:var(--blue);font-weight:900">${s.time}</span></td><td>${s.taken}/${s.max}</td><td><span class="badge ${s.state==="Open"?"open":"closed"}">${s.state}</span></td><td><span class="badge ${entry&&entry.sessionId===s.id?"open":"closed"}">${entry&&entry.sessionId===s.id?"Inscrito":"No inscrito"}</span></td></tr>`).join("")}</tbody></table></div></section><section class="panel"><div class="panel-head"><div class="panel-title">📦 Archivos de la prueba</div></div><div class="panel-body" id="sessionFilesBox">${renderSessionFiles(e)}</div></section></div><aside class="panel summary"><div class="panel-head"><div class="panel-title">Información de la prueba</div></div><div class="panel-body"><div class="summary-row"><span class="label">Comienzo periodo de inscripciones</span><span class="value">${e.registrationOpen}</span></div><div class="summary-row"><span class="label">Fin periodo de inscripciones</span><span class="value">${e.registrationClose}</span></div><div class="summary-row"><span class="label">Pilotos inscritos provisionales</span><span class="value">${e.drivers}</span></div><div class="summary-row"><span class="label">Kilometraje total total</span><span class="value">${e.distance}</span></div><div class="summary-row"><span class="label">Campeonato</span><span class="value">${e.championship||"—"}</span></div>${eventHasSrRequirement(e)?`<div class="summary-row"><span class="label">Licencia mínima</span><span class="value" id="eventSrRequirement">${srRequirementText(e)}</span></div>`:""}${e.posterUrl?`<div class="event-poster-summary"><div class="label">Cartel de la prueba</div><img class="event-poster" src="${e.posterUrl}" alt="Cartel ${e.name}" loading="lazy"></div>`:""}${entry?`
-<div class="notice"><b>Ya estás inscrito.</b><br>Sesión: ${e.sessions.find(s=>s.id===entry.sessionId)?.name||"—"}<br>Categoría: ${entry.category}<br>Coche: ${entry.car}<div class="board-code">Código Tablón: <b>${e.boardCode?escapeAttr(e.boardCode):"pendiente de publicar"}</b></div></div>
+<div class="notice"><b>Ya estás inscrito.</b>${carCardHtml(e.cars.find(c=>c.name===entry.car)||{name:entry.car,categoryName:entry.category},"car-preview-entry")}Sesión: ${e.sessions.find(s=>s.id===entry.sessionId)?.name||"—"}<br>Categoría: ${entry.category}<br>Coche: ${entry.car}<div class="board-code">Código Tablón: <b>${e.boardCode?escapeAttr(e.boardCode):"pendiente de publicar"}</b></div></div>
 <button class="wide-btn ${canChangeSession(e,entry)?'primary':''}" ${canChangeSession(e,entry)?`onclick="startSessionChange('${e.id}')"`:"disabled"}>Cambiar sesión ${entry.sessionChangeCount||0}/1</button>
 <button class="wide-btn ${canChangeVehicle(e,entry)?'primary':''}" ${canChangeVehicle(e,entry)?`onclick="startVehicleChange('${e.id}')"`:"disabled"}>Cambiar coche/categoría ${entry.vehicleChangeCount||0}/1</button>
 `:`<button class="wide-btn ${isRegistrationOpen(e)?"primary":""}" id="eventEntryBtn" ${isRegistrationOpen(e)?`onclick="startEntry('${e.id}')"`:"disabled"}>${registrationHasClosed(e)?"Inscripciones cerradas":(!registrationHasOpened(e)?"Inscripciones no abiertas":"Inscribirse")}</button>`}<button class="wide-btn" onclick="showPage('pruebas')">Volver a eventos</button></div></aside></div>`;showPage("event");if(!entry&&isRegistrationOpen(e))markEntryButtonBySr(e)}
@@ -571,6 +593,8 @@ async function registerUser(){
         ccaa=$("regCcaa").value;
 
   if(!email||!password||!$("regName").value.trim()||!$("regLastName").value.trim())return toast("Rellena nombre, apellido, email y contraseña.");
+  const pwProblem=passwordProblem(password);
+  if(pwProblem){updatePasswordRules("regPassword","regPasswordRules");$("regPassword").focus();return toast(pwProblem)}
   if(!validateSteamId(steam))return toast("El Steam ID debe tener exactamente 17 dígitos numéricos.");
   if(!nationality)return toast("Selecciona o escribe la nacionalidad.");
   if(nationality==="España"&&!ccaa)return toast("Selecciona la comunidad autónoma.");
@@ -592,9 +616,20 @@ async function registerUser(){
   const {data,error}=await supabaseClient.auth.signUp({
     email,
     password,
-    options:{data:profilePayload}
+    // Si se activa "Confirmar email" en Supabase, el enlace del correo vuelve a esta misma web (/vrc/).
+    options:{data:profilePayload,emailRedirectTo:window.location.origin+window.location.pathname}
   });
   if(error)return toast(error.message);
+
+  // Con "Confirmar email" activo, Supabase no da sesión hasta que se confirma el correo:
+  // el perfil se crea en el primer inicio de sesión (ensureProfileFromMetadata).
+  if(!data.session){
+    // Supabase devuelve un usuario sin identidades si ese email ya estaba registrado.
+    if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return toast("Ese email ya tiene una cuenta. Inicia sesión o restablece la contraseña.");
+    toast("Te hemos enviado un correo para confirmar tu cuenta. Ábrelo y después inicia sesión.");
+    showPage("login");
+    return;
+  }
 
   const userId=data.user?.id;
   if(userId){
@@ -606,6 +641,16 @@ async function registerUser(){
 
   toast("Registro creado. Inicia sesión y pide tu licencia en Licencias.");
   showPage("login");
+}
+/* Primer inicio de sesión tras confirmar el email: crea el perfil con los datos del registro.
+   Licencias, equipo y rol nunca salen de aquí (además los bloquean los triggers de Supabase). */
+async function ensureProfileFromMetadata(authUser){
+  const meta=authUser.user_metadata||{};
+  if(!meta.nombre&&!meta.apellido&&!meta.steam_id)return null; // cuentas antiguas sin datos: no inventamos nada
+  const row={id:authUser.id,nombre:meta.nombre||"",apellido:meta.apellido||"",steam_id:meta.steam_id||"",nacionalidad:meta.nacionalidad||"",comunidad_autonoma:meta.comunidad_autonoma||"",email:authUser.email||"",licencia_piloto:"",equipo:"",licencia_equipo:"",role:"pilot"};
+  const {data,error}=await supabaseClient.from("profiles").upsert(row,{onConflict:"id",ignoreDuplicates:true}).select("*").limit(1);
+  if(error){console.warn("No se pudo crear el perfil:",error.message);return null}
+  return data&&data.length?data[0]:null;
 }
 async function loadProfile(authUser){
   if(!authUser?.id){currentUser=null;localStorage.removeItem("acc_user");updateUserMenu();return null}
@@ -619,6 +664,7 @@ async function loadProfile(authUser){
   if(error){toast(error.message);return null}
 
   let profile=data&&data.length?data[0]:null;
+  if(!profile)profile=await ensureProfileFromMetadata(authUser);
 
   // Importante: al recargar NO creamos perfiles automáticamente.
   // Si no existe perfil, usamos datos mínimos de Auth para no provocar errores de FK.
@@ -634,7 +680,7 @@ async function loadProfile(authUser){
       nacionalidad:meta.nacionalidad||"",
       comunidad_autonoma:meta.comunidad_autonoma||"",
       email:authUser.email||"",
-      role:meta.role||"pilot"
+      role:"pilot" // nunca desde los metadatos: el usuario puede editarlos. El rol real viene de profiles.
     };
   }
 

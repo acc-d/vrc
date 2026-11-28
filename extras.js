@@ -96,7 +96,8 @@ function onImageFieldFile(containerId,input){
 function onImageFieldUrl(containerId,value){
   const box=$(containerId); if(!box)return;
   box._file=null;
-  setImageFieldPreview(containerId,/^https?:\/\//i.test(value.trim())?value.trim():'');
+  const url=normalizeImageUrl(value);
+  setImageFieldPreview(containerId,/^https?:\/\//i.test(url)&&!imageUrlProblem(url)?url:'');
 }
 async function uploadImageFile(file,kind){
   if(!currentUser)throw new Error('Inicia sesión para subir imágenes.');
@@ -105,6 +106,26 @@ async function uploadImageFile(file,kind){
   const {error}=await supabaseClient.storage.from('acc-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
   if(error)throw new Error(/bucket not found/i.test(error.message)?'La subida de imágenes no está activada en Supabase (falta ejecutar supabase-setup.sql). De momento puedes pegar una URL.':'No se pudo subir la imagen: '+error.message);
   return supabaseClient.storage.from('acc-media').getPublicUrl(path).data.publicUrl;
+}
+/* Enlaces de "compartir" que no son la imagen en sí: se pasan al enlace directo
+   cuando se puede (Drive, Dropbox, GitHub, Imgur). */
+function normalizeImageUrl(url){
+  const u=String(url||'').trim(); if(!u)return '';
+  let m;
+  if((m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/i)))return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1600`;
+  if(/^https?:\/\/(www\.)?dropbox\.com\//i.test(u))return /[?&]dl=0\b/.test(u)?u.replace(/([?&])dl=0\b/,'$1raw=1'):(/[?&]raw=1\b/.test(u)?u:u+(u.includes('?')?'&':'?')+'raw=1');
+  if((m=u.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/i)))return `https://raw.githubusercontent.com/${m[1]}/${m[2]}`;
+  if((m=u.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-z0-9]{5,8})$/i)))return `https://i.imgur.com/${m[1]}.jpg`;
+  return u;
+}
+/* Motivo por el que una URL pegada no servirá como imagen ('' si parece válida). */
+function imageUrlProblem(url){
+  const u=String(url||'').trim(); if(!u)return '';
+  if(!/^https?:\/\/\S+$/i.test(u))return 'La imagen debe ser una URL que empiece por https://';
+  if(/^https?:\/\/(www\.)?ibb\.co\//i.test(u))return 'Ese enlace de ImgBB es la página, no la imagen. Abre la imagen, botón derecho → "Copiar dirección de imagen" (empieza por https://i.ibb.co/) o sube el archivo.';
+  if(/^https?:\/\/(www\.)?(imgur\.com\/(a|gallery)\/|postimg\.cc\/)/i.test(u))return 'Ese enlace es una página o álbum, no la imagen. Usa "Copiar dirección de imagen" o sube el archivo.';
+  if(/(cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\//i.test(u))return 'Los enlaces de Discord caducan a los pocos días y la imagen deja de verse. Sube el archivo.';
+  return '';
 }
 /* Devuelve la URL final: sube el archivo elegido o valida la URL pegada */
 async function readImageField(containerId,kind){
@@ -116,8 +137,10 @@ async function readImageField(containerId,kind){
     if(urlInput)urlInput.value=url;
     return url;
   }
-  const value=(urlInput?.value||'').trim();
-  if(value&&!/^https?:\/\/\S+$/i.test(value))throw new Error('La imagen debe ser una URL que empiece por https://');
+  const value=normalizeImageUrl(urlInput?.value);
+  const problem=imageUrlProblem(value);
+  if(problem)throw new Error(problem);
+  if(urlInput)urlInput.value=value;
   return value;
 }
 
@@ -427,8 +450,15 @@ function renderCarPreview(){
   const e=events.find(x=>x.id===currentEventId);
   const name=$('carSelect')?.value||'';
   const car=e?.cars.find(c=>c.name===name);
-  box.classList.toggle('hidden',!car?.image);
-  box.innerHTML=car?.image?`<div class="car-preview"><img src="${escHtml(car.image)}" alt="${escHtml(car.name)}" onerror="this.closest('.field').classList.add('hidden')"><span><b>${escHtml(car.name)}</b><small>${escHtml(car.categoryName||'')}</small></span></div>`:'';
+  // Siempre se ve la ficha del coche elegido; si no tiene foto (o no carga), un dibujo de respaldo.
+  box.classList.toggle('hidden',!car);
+  box.innerHTML=car?carCardHtml(car):'';
+}
+/* Ficha del coche (foto + nombre + categoría). Se usa al elegir coche y en "Ya estás inscrito". */
+function carCardHtml(car,extraClass){
+  const img=normalizeImageUrl(car.image);
+  const fallback=`<div class="car-preview-fallback" aria-hidden="true"><svg viewBox="0 0 120 50" width="120" height="50"><path d="M6 36c0-6 4-9 10-10l15-11c3-2 6-3 10-3h28c5 0 8 1 11 4l11 9c10 1 19 3 22 8 1 2 1 4 0 7H6z" fill="currentColor"/><path d="M40 17h17v9H29zM62 17h17l9 9H62z" fill="#0b1220" opacity=".45"/><circle cx="30" cy="40" r="8" fill="#0b1220" stroke="currentColor" stroke-width="3"/><circle cx="92" cy="40" r="8" fill="#0b1220" stroke="currentColor" stroke-width="3"/></svg><small>Imagen no disponible</small></div>`;
+  return `<div class="car-preview${img?'':' no-image'}${extraClass?' '+extraClass:''}">${img?`<img src="${escHtml(img)}" alt="${escHtml(car.name)}" onerror="this.closest('.car-preview').classList.add('no-image');this.remove()">`:''}${fallback}<span><b>${escHtml(car.name)}</b><small>${escHtml(car.categoryName||'')}</small></span></div>`;
 }
 function openFinishedResults(idx){
   if(!finishedState.items[idx])return;

@@ -6,9 +6,9 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Virtual Rally Championship - VRC</title>
-<link rel="stylesheet" href="styles.css"/>
-<link rel="stylesheet" href="theme.css"/>
-<link rel="stylesheet" href="vrc.css"/>
+<link rel="stylesheet" href="styles.css?v=20261128g"/>
+<link rel="stylesheet" href="theme.css?v=20261128g"/>
+<link rel="stylesheet" href="vrc.css?v=20261128g"/>
 <script>try{var t=localStorage.getItem("vrc_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 
 </head>
@@ -203,7 +203,7 @@
 <option value="Ucrania">Ucrania</option>
 <option value="Uruguay">Uruguay</option>
 <option value="Vaticano">Vaticano</option>
-</select></div><div class="field hidden" id="regCcaaWrap"><label>Comunidad autónoma</label><select id="regCcaa"></select></div><div class="field hidden" id="regNationalityOtherWrap"><label>Otra nacionalidad</label><input id="regNationalityOther" placeholder="Escribe la nacionalidad"/></div><div class="field"><label>Email</label><input id="regEmail" type="email"/></div><div class="field full"><label>Contraseña</label><input id="regPassword" type="password"/></div></div><div class="form-actions"><button class="ghost-btn" onclick="showPage('home')">Cancelar</button><button class="submit-btn" onclick="registerUser()">Registrarme</button></div></div></section>
+</select></div><div class="field hidden" id="regCcaaWrap"><label>Comunidad autónoma</label><select id="regCcaa"></select></div><div class="field hidden" id="regNationalityOtherWrap"><label>Otra nacionalidad</label><input id="regNationalityOther" placeholder="Escribe la nacionalidad"/></div><div class="field"><label>Email</label><input id="regEmail" type="email"/></div><div class="field full"><label>Contraseña</label><input id="regPassword" type="password" minlength="8" autocomplete="new-password" oninput="updatePasswordRules('regPassword','regPasswordRules')"/><ul class="pw-rules" id="regPasswordRules"><li data-rule="len">Mínimo 8 caracteres</li><li data-rule="lower">Una minúscula</li><li data-rule="upper">Una mayúscula</li><li data-rule="digit">Un número</li></ul></div></div><div class="form-actions"><button class="ghost-btn" onclick="showPage('home')">Cancelar</button><button class="submit-btn" onclick="registerUser()">Registrarme</button></div></div></section>
 <section class="page" id="entry"><div class="form-card"><p class="eyebrow">Inscripción a prueba</p><h1 id="entryTitle">Inscripción</h1><p class="empty">Recuerda que una vez realizada la inscripción, solo podrás cambiar 1 vez de sesión y de coche</p><div class="form-grid"><div class="field" id="coDriverWrap"><label>Copiloto</label><input id="coDriver"/></div><div class="field" id="coNationalityWrap"><label>Nacionalidad copiloto</label><select id="coNationality" onchange="toggleNationalityFields('coNationality','coCcaaWrap','coNationalityOtherWrap')">
 <option value="Albania">Albania</option>
 <option value="Alemania">Alemania</option>
@@ -366,7 +366,7 @@
     <button class="team-modal-close" onclick="closeTeamModal()">×</button>
     <div class="team-modal-body">
       <div class="team-modal-side">
-        <img id="teamModalImg" class="team-modal-logo" src="" alt="Logo equipo">
+        <img id="teamModalImg" class="team-modal-logo" alt="Logo equipo">
         <h1 id="teamModalName" class="team-modal-name"></h1>
         <p class="team-subtitle">Simracing</p>
         <div class="team-blue-bar"></div>
@@ -477,14 +477,14 @@
     <div class="history-modal-body" id="registrationHistoryBody"></div>
   </div>
 </div><div class="toast" id="toast"></div>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=20261128g"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
-<script src="admin.js"></script>
-<script src="community.js"></script>
-<script src="extras.js"></script>
-<script src="vrc.js"></script>
-<script src="teams-licenses.js"></script>
+<script src="app.js?v=20261128g"></script>
+<script src="admin.js?v=20261128g"></script>
+<script src="community.js?v=20261128g"></script>
+<script src="extras.js?v=20261128g"></script>
+<script src="vrc.js?v=20261128g"></script>
+<script src="teams-licenses.js?v=20261128g"></script>
 </body>
 </html>
 

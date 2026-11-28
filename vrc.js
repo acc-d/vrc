@@ -30,6 +30,35 @@ function toggleMobileNav(e){
   $('navToggle').setAttribute('aria-expanded',open?'true':'false');
 }
 function closeMobileNav(){$('topbar')?.classList.remove('nav-open');$('navToggle')?.setAttribute('aria-expanded','false')}
+/* Si en escritorio los botones no caben en una línea (cuenta admin, nombre largo,
+   inglés...), la barra pasa al menú ☰ en vez de montarse un texto sobre otro. */
+function fitTopbar(){
+  const bar=$('topbar'); if(!bar)return;
+  if(window.matchMedia('(max-width:1120px)').matches){bar.classList.remove('nav-compact');return}
+  const wasOpen=bar.classList.contains('nav-open');
+  bar.classList.remove('nav-compact','nav-open','nav-tight');
+  const main=bar.querySelector('.nav-main'),nav=bar.querySelector('.nav'),brand=bar.querySelector('.brand');
+  const overflow=el=>el&&el.scrollWidth>el.clientWidth+1;
+  const doesntFit=()=>overflow(main)||overflow(nav)||(brand&&nav&&brand.getBoundingClientRect().right>nav.getBoundingClientRect().left+1);
+  if(!doesntFit())return;
+  // 1º: quitar el texto junto al logo (el logo ya dice VRC). 2º: menú ☰.
+  bar.classList.add('nav-tight');
+  if(!doesntFit())return;
+  bar.classList.remove('nav-tight');
+  bar.classList.add('nav-compact');
+  if(wasOpen)bar.classList.add('nav-open');
+}
+let fitTopbarRaf=0;
+function scheduleFitTopbar(){cancelAnimationFrame(fitTopbarRaf);fitTopbarRaf=requestAnimationFrame(fitTopbar)}
+window.addEventListener('resize',scheduleFitTopbar);
+document.fonts?.ready?.then(scheduleFitTopbar);
+document.addEventListener('DOMContentLoaded',()=>{
+  scheduleFitTopbar();
+  // Cambia el contenido de la barra: login (nombre, botón admin) o idioma ES/EN.
+  const side=document.querySelector('#topbar .nav-side'),main=document.querySelector('#topbar .nav-main');
+  const mo=new MutationObserver(scheduleFitTopbar);
+  [side,main].forEach(el=>el&&mo.observe(el,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']}));
+});
 document.addEventListener('click',()=>closeNavDrops());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeNavDrops();closeUserMenu();closeMobileNav()}});
 /* Llamado desde onPageShown() cada vez que se cambia de página */

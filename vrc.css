@@ -15,18 +15,18 @@
 
 /* ---------- Cabecera y menú ----------
    Sin desenfoque (backdrop-filter): repintaba la cabecera en cada scroll. */
-.topbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:8px 10px 8px 12px;border-radius:20px;background:rgba(11,18,32,.97);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 12px 30px rgba(11,18,32,.25)}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;min-width:0}
+.topbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:8px 10px 8px 12px;border-radius:20px;background:rgba(11,18,32,.97);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 12px 30px rgba(11,18,32,.25)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;min-width:max-content}
 .brand-title{display:grid;line-height:1.05;white-space:nowrap}
 .brand-title b{font-size:19px;font-weight:900;letter-spacing:-.01em;color:#fff;font-style:italic}
-.topbar .brand-title span{display:block;margin-top:3px;font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#94a3b8}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex-wrap:nowrap}
+.topbar .brand-title span{display:block;margin-top:3px;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex-wrap:nowrap}
 .nav-main{display:flex;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0}
 .nav-side{display:flex;align-items:center;gap:6px;flex:none}
-.topbar .nav-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#cbd5e1;font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap;box-shadow:none;cursor:pointer;transition:color .15s,background .15s}
+.topbar .nav-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#cbd5e1;font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap;box-shadow:none;cursor:pointer;transition:color .15s,background .15s}
 .topbar .nav-btn:hover{color:#fff;background:rgba(255,255,255,.07)}
 .topbar .nav-btn.active,.topbar .nav-drop:has(.menu-item.active)>.nav-btn{color:#fff;background:rgba(255,255,255,.08);box-shadow:none}
-.topbar .nav-btn.active::after,.topbar .nav-drop:has(.menu-item.active)>.nav-btn::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.topbar .nav-btn.active::after,.topbar .nav-drop:has(.menu-item.active)>.nav-btn::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
 .caret{display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7;transition:transform .2s}
 .nav-drop.open>.nav-btn .caret,.user-menu.open .account-btn .caret{transform:rotate(-135deg) translate(-1px,-1px)}
 .nav-drop{position:relative}
@@ -66,7 +66,7 @@ html[data-theme="dark"] .theme-toggle .theme-ico-light{display:inline}
 .user-menu{position:relative}
 .account-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 11px 0 4px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s}
 .account-btn:hover{background:rgba(255,255,255,.13)}
-.account-btn #accountLabel{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-btn #accountLabel{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account-avatar{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);font-size:14px;overflow:hidden;flex:none}
 .account-avatar.has-initials{background:linear-gradient(135deg,var(--accent),var(--accent-2));font-size:11px;font-weight:900;color:#fff}
 .account-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -100,6 +100,28 @@ html[data-theme="dark"] .theme-toggle .theme-ico-light{display:inline}
   .account-btn #accountLabel{max-width:none}
   .nav-live-long{display:inline}
 }
+
+/* Mismo menú ☰ cuando la barra no cabe en una línea aunque la pantalla sea ancha
+   (lo activa fitTopbar() en vrc.js: cuenta admin, nombres largos, inglés...). */
+.topbar.nav-compact{grid-template-columns:minmax(0,1fr) auto;position:sticky;top:8px;gap:0 12px}
+.topbar.nav-compact .nav-toggle{display:flex;grid-column:2;grid-row:1}
+.topbar.nav-compact .nav{display:none;grid-column:1/-1;grid-row:2;flex-direction:column;align-items:stretch;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);max-height:calc(100vh - 100px);overflow-y:auto}
+.topbar.nav-compact.nav-open .nav{display:flex}
+.topbar.nav-compact .nav-main{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px}
+.topbar.nav-compact .nav-main .nav-btn{flex:none;width:100%;height:46px;justify-content:flex-start;padding:0 14px;font-size:15px}
+.topbar.nav-compact .nav-side .nav-btn,.topbar.nav-compact .icon-btn{flex:none}
+.topbar.nav-compact .nav-btn.active::after,.topbar.nav-compact .nav-drop:has(.menu-item.active)>.nav-btn::after{left:0;right:auto;top:10px;bottom:10px;width:3px;height:auto}
+.topbar.nav-compact .nav-drop-panel,.topbar.nav-compact .user-menu-panel{position:static;transform:none;min-width:0;margin-top:4px;box-shadow:none;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.topbar.nav-compact .nav-drop-panel .menu-item b,.topbar.nav-compact .user-menu-panel .menu-item b{color:#fff}
+.topbar.nav-compact .nav-drop-panel .menu-item small,.topbar.nav-compact .user-menu-panel .menu-item small{color:#94a3b8}
+.topbar.nav-compact .nav-drop-panel .menu-item:hover,.topbar.nav-compact .user-menu-panel .menu-item:hover,.topbar.nav-compact .nav-drop-panel .menu-item.active{background:rgba(255,90,31,.12)}
+.topbar.nav-compact .mi-ico{background:rgba(255,255,255,.08)}
+.topbar.nav-compact .nav-side{flex-wrap:wrap;gap:8px}
+.topbar.nav-compact .user-menu{flex:1 1 100%;order:5}
+.topbar.nav-compact .account-btn{width:100%}
+.topbar.nav-compact .account-btn .caret{margin-left:auto}
+.topbar.nav-compact .account-btn #accountLabel{max-width:none}
+.topbar.nav-compact .nav-live-long{display:inline}
 @media(max-width:520px){.brand-title b{font-size:17px}.topbar .brand-title span{font-size:8.5px;letter-spacing:.1em}}
 @media(max-width:680px){.acc-home-actions .pill-btn{flex:1 1 140px;white-space:nowrap}.acc-home-content .eyebrow{font-size:10.5px;letter-spacing:.1em;padding:6px 12px}}
 
@@ -314,3 +336,64 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#22304a;border-radi
 html[data-theme="dark"] .nav-drop-panel .menu-item:hover,html[data-theme="dark"] .topbar .user-menu-panel .menu-item:hover,html[data-theme="dark"] .nav-drop-panel .menu-item.active{background:rgba(255,90,31,.13)}
 html[data-theme="dark"] .topbar .user-menu-panel .menu-item.danger b{color:#fca5a5}
 html[data-theme="dark"] .topbar{background:rgba(9,14,26,.97);border-color:rgba(255,255,255,.08)}
+
+/* ---------- Equipos: logo con respaldo de iniciales ---------- */
+.team-card{display:flex;flex-direction:column;align-items:stretch}
+.team-card-logo{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;margin-bottom:14px;border-radius:14px;border:1px solid var(--line,#edf2f7);background:var(--soft,#f8fafc);overflow:hidden}
+.team-card-logo::before{content:attr(data-initials);font-size:clamp(28px,4vw,46px);font-weight:900;font-style:italic;letter-spacing:-.02em;color:#fff;width:58%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:28% 28% 50% 50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 10px 24px rgba(255,90,31,.3),inset 0 0 0 3px rgba(255,255,255,.22)}
+.team-card-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px;margin:0;border:0;border-radius:0;aspect-ratio:auto;background:var(--soft,#f8fafc)}
+.team-card h3{margin-top:auto}
+.team-modal-logo-fallback{display:grid;place-items:center;aspect-ratio:16/10;font-size:64px;font-weight:900;font-style:italic;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;border:0!important}
+.team-modal-logo:not(.hidden)+.team-modal-logo-fallback{display:none}
+html[data-theme="dark"] .team-card-logo{background:var(--soft);border-color:var(--line)}
+html[data-theme="dark"] .team-card .team-card-logo img{background:var(--soft);border:0}
+
+/* ---------- Inscripción: ficha del coche (con dibujo si no hay foto) ---------- */
+.car-preview-fallback{display:none;width:220px;max-width:45%;aspect-ratio:16/9;flex:none;border-radius:12px;background:linear-gradient(135deg,#1e293b,#0b1220);color:var(--accent);flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.car-preview-fallback svg{width:58%;height:auto}
+.car-preview-fallback small{color:#94a3b8!important;font-size:11px;font-weight:700}
+.car-preview.no-image .car-preview-fallback{display:flex}
+@media(max-width:520px){.car-preview{flex-direction:column;align-items:stretch}.car-preview img,.car-preview-fallback{width:100%;max-width:none}}
+
+/* ---------- Registro: requisitos de la contraseña ---------- */
+.pw-rules{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:12px;font-weight:700;color:var(--muted)}
+.pw-rules li{display:inline-flex;align-items:center;gap:5px;transition:color .15s}
+.pw-rules li::before{content:"○";font-size:11px}
+.pw-rules li.ok{color:#16a34a}
+.pw-rules li.ok::before{content:"✓"}
+html[data-theme="dark"] .pw-rules li.ok{color:#4ade80}
+
+/* Barra justa de espacio: solo el logo, sin el texto "VRC · Virtual Rally Championship" */
+.topbar.nav-tight .brand-title{display:none}
+/* Ficha del coche dentro de "Ya estás inscrito" (columna estrecha): foto arriba */
+.car-preview.car-preview-entry{flex-direction:column;align-items:stretch;gap:8px;margin:10px 0;padding:8px}
+.car-preview-entry img,.car-preview-entry .car-preview-fallback{width:100%;max-width:none}
+
+/* ---------- Admin · tabla de inscripciones compacta (cabe sin desplazar) ---------- */
+.registration-table-modal-body .admin-table-wrap table.reg-table,.admin-table-wrap table.reg-table{min-width:0;width:100%;table-layout:auto}
+.admin-table-wrap .reg-table th{white-space:nowrap;padding:10px 10px;font-size:10.5px}
+.admin-table-wrap .reg-table td{white-space:normal;min-width:0;padding:10px;font-size:13px;line-height:1.3;vertical-align:middle}
+.admin-table-wrap .reg-table td small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+.admin-table-wrap .reg-table td b{font-weight:800}
+.reg-table .reg-email{word-break:break-all;opacity:.85}
+.reg-table .reg-muted{color:var(--muted)}
+.reg-table td:nth-child(1){min-width:170px}
+.reg-table td:nth-child(5){min-width:110px}
+.reg-table td:nth-child(7){white-space:nowrap}
+.reg-table .badge{font-size:10px;padding:4px 8px}
+.reg-table .history-btn{display:block;margin-top:6px;padding:5px 9px;font-size:11px;border-radius:8px}
+.reg-table .change-history-empty{display:none}
+.admin-actions.reg-actions{min-width:0;gap:6px;flex-wrap:nowrap}
+.admin-actions.reg-actions .ghost-btn{width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:15px}
+.reg-actions .reg-accept{background:rgba(22,163,74,.15);color:#16a34a}
+.reg-actions .reg-delete:hover{background:rgba(220,38,38,.18)}
+html[data-theme="dark"] .reg-actions .reg-accept{color:#4ade80}
+
+/* Equipos: la foto tapa la silueta; si no carga se quita y queda la silueta */
+.team-avatar{position:relative;overflow:hidden}
+.team-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Admin: campo de enlace + botón de subir imagen en la misma línea */
+.admin-upload-row{display:flex;gap:8px;align-items:stretch}
+.admin-upload-row input{flex:1;min-width:0}
+.admin-upload-btn{display:inline-flex;align-items:center;white-space:nowrap;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px}

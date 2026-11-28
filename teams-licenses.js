@@ -1,135 +1,7 @@
 // ===== Equipos integrados =====
-let embeddedTeamsData = [
-    {
-        id: 1,
-        name: "Cantabria Rally Team",
-        logo: "logosequipos/LogoCantabriaRallyTeam.PNG",
-        sede: "MALIAÑO | CAMARGO | CANTABRIA | ESPAÑA",
-        creacion: "30/6/2025 | 2ª Temporada",
-        palmares: ["N/A"],
-        director: { name: "Gonzalo López Perez", avatar: "logosequipos/GonzaloLopez.PNG" },
-        members: [
-            { name: "David López", avatar: null },
-            { name: "Victor Bárcena", avatar: null },
-            { name: "Nacho Cabo", avatar: null }
-        ],
-        social: "N/A"
-    },
-    {
-        id: 2,
-        name: "Pe-Flash",
-        logo: "logosequipos/LogoPeFlash.PNG",
-        sede: "CANTABRIA | ESPAÑA",
-        creacion: "20/01/2026 | 1ª temporada",
-        palmares: ["N/A"],
-        director: { name: "Enzo Diaz", avatar: "logosequipos/EnzoDiaz.PNG" },
-        members: [
-            { name: "Sergio Diaz", avatar: "logosequipos/SergioDiaz.PNG" },
-            { name: "Davis Vidal", avatar: "logosequipos/DavisVidal.PNG" }
-        ],
-        social: "<a href='https://www.instagram.com/peflahs_virtual?igsh=cW93NHF4dms2aWpn&utm_source=qr'>Instagram</a> • <a href='https://www.facebook.com/share/1b1STtJ8Fy/?mibextid=wwXIfr'>Facebook</a>"
-    },
-    {
-        id: 3,
-        name: "Nanos Racing",
-        logo: "logosequipos/LogoNanosRacing.PNG",
-        sede: "CATALUÑA | ESPAÑA",
-        creacion: "10/06/2025 | 2ª temporada",
-        palmares: ["N/A"],
-        director: { name: "Baltram Laporta", avatar: "logosequipos/BaltramLaporta.PNG" },
-        members: [
-            { name: "Nil Arjona", avatar: null },
-            { name: "Eric Porte", avatar: null },
-            { name: "Ricardo Nevirkovets", avatar: null }
-        ],
-        social: "<a href='https://www.instagram.com/nanos_racing_esports/'>Instagram</a>"
-    },
-    {
-        id: 4,
-        name: "DZRT Motorsport",
-        logo: "logosequipos/LogoDZRT.PNG",
-        sede: "ARUCAS | GRAN CANARIA | ESPAÑA",
-        creacion: "02/12/2025 | 1ª temporada",
-        palmares: ["N/A"],
-        director: { name: "Daniel Gonzalez", avatar: "logosequipos/DanielGonzalez.PNG" },
-        members: [
-            { name: "Giovanni Muñoz", avatar: "logosequipos/GiovanniMuñoz.PNG" },
-            { name: "Edey Cortés", avatar: "logosequipos/EdeyCortés.PNG" },
-            { name: "Ion Ciganda", avatar: "logosequipos/IonCiganda.PNG" },
-            { name: "Daniel Suárez", avatar: "logosequipos/DanielSuarez.PNG" },
-            { name: "Adriel Betancor", avatar: "logosequipos/AdrielBetancor.PNG" },
-            { name: "Alejandro Déniz", avatar: "logosequipos/AlejandroDeniz.PNG" },
-            { name: "Jacinto Pérez", avatar: "logosequipos/JacintoPerez.PNG" },
-            { name: "Ricardo Mena", avatar: "logosequipos/RicardoMena.PNG" },
-            { name: "Danhyel Rodríguez", avatar: "logosequipos/DanyhelRodriguez.PNG" }
-        ],
-        social: "<a href='https://www.instagram.com/dzrt_motorsport/'>Instagram</a>"
-    },
-    {
-        id: 5,
-        name: "VM Competición",
-        logo: "logosequipos/LogoVM.PNG",
-        sede: "ESPAÑA",
-        creacion: "26/01/2026 | 1ª temporada",
-        palmares: ["N/A"],
-        director: { name: "Alejandro Berna", avatar: null },
-        members: [
-            { name: "Diego Rodríguez", avatar: null },
-            { name: "Jaime Armas", avatar: null }
-        ],
-        social: "N/A"
-    },
-    {
-        id: 6,
-        name: "Sanchez Benitez Competición",
-        logo: "logosequipos/LogoSanchez.PNG",
-        sede: "CÓRDOBA | ESPAÑA",
-        creacion: "15/02/2026 | 1ª temporada",
-        palmares: ["N/A"],
-        director: { name: "Daniel Sánchez", avatar: null },
-        members: [
-            { name: "Javier Sánchez", avatar: null }
-        ],
-        social: "N/A"
-    },
-    {
-        id: 7,
-        name: "Buhos Racing",
-        logo: "logosequipos/LogoBuhos.PNG",
-        sede: "MADRID | ESPAÑA",
-        creacion: "30/06/2018 | 2ª temporada",
-        palmares: [
-            "(Sergi Morera) - Campeón del CRV 2025",
-            "(Sergi Morera) - Campeón del CRSV 2025"
-        ],
-        director: { name: "Sergi Morera", avatar: "logosequipos/SergiMorera.PNG" },
-        members: [
-            { name: "David Lera", avatar: null },
-            { name: "Ivan Ruiz", avatar: null },
-            { name: "Alonso González Sánchez", avatar: "logosequipos/AlonsoGonzalez.png" }
-        ],
-        social: "N/A"
-    },
-    {
-         id: 8,
-        name: "Canarias Simracing",
-        logo: "logosequipos/CanariasLogo.PNG",
-        sede: "CANARIAS | ESPAÑA",
-        creacion: "1/12/2025 | 1ª temporada",
-        palmares: [
-            "N/A"
-        ],
-        director: { name: "Borja Ramón", avatar: null },
-        members: [
-            { name: "Carlos Cabrera", avatar: null },
-            { name: "Hector Betancor", avatar: null },
-            { name: "Miguel Duran", avatar: null },
-            { name: "Marc Bayona", avatar: null },
-            { name: "Agutin Duran", avatar: null },
-        ],
-        social: "<a href=' https://www.instagram.com/canarias_simracing/'>Instagram</a>"
-    }
-];
+// Los equipos vienen de Supabase (loadTeamsFromSupabase). Mientras cargan se usa la
+// última lista guardada en este navegador; ya no hay equipos de ejemplo escritos aquí.
+let embeddedTeamsData = (()=>{try{const s=JSON.parse(localStorage.getItem('acc_embedded_teams')||'[]');return Array.isArray(s)?s:[]}catch(e){return []}})();
 
 function normalizeNameForMatch(name){return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
 function loadTeamsFromStorage(){
@@ -285,12 +157,19 @@ function renderPalmaresList(value){
 }
 function parseMembers(text){return parseLines(text).map(line=>{const parts=line.split('|').map(x=>x.trim());return {name:parts[0]||'', avatar:parts[1]||null, pilot_id:parts[2]||''}}).filter(x=>x.name)}
 function escapeAttr(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function teamInitials(name){
+  const words=String(name||'').replace(/[^\p{L}\p{N}\s]/gu,' ').trim().split(/\s+/).filter(Boolean);
+  if(!words.length)return '?';
+  if(words.length===1){const caps=words[0].match(/\p{Lu}/gu)||[];return (caps.length>1?caps.slice(0,3).join(''):words[0].slice(0,2)).toUpperCase()}
+  return words.slice(0,3).map(w=>w[0]).join('').toUpperCase();
+}
 function renderTeamsGallery(){
   const gallery = $('teamsGallery');
   if(!gallery) return;
+  // Sin logo (o si no carga) se ve un escudo con las iniciales del equipo.
   gallery.innerHTML = embeddedTeamsData.map(team => `
     <div class="team-card" onclick="showTeamModal(${Number(team.id)})">
-      <img src="${escapeAttr(team.logo)}" alt="${escapeAttr(team.name)}" onerror="this.style.display='none'">
+      <div class="team-card-logo" data-initials="${escapeAttr(teamInitials(team.name))}">${team.logo ? `<img src="${escapeAttr(team.logo)}" alt="${escapeAttr(team.name)}" loading="lazy" onerror="this.remove()">` : ''}</div>
       <h3>${escapeAttr(team.name)}</h3>
     </div>
   `).join('');
@@ -298,8 +177,20 @@ function renderTeamsGallery(){
 }
 function teamProfile(person){
   // Sin foto propia en el equipo, se usa la foto de perfil del piloto si la tiene.
-  const avatar = person.avatar || (typeof pilotPhoto==='function' ? pilotPhoto(person.pilot_id, person.name) : '');
-  return `<div class="team-profile-card" onclick="event.stopPropagation();showPilotModal('${escapeAttr(person.name)}','${escapeAttr(avatar||'')}','${escapeAttr(person.pilot_id||'')}')"><div class="team-avatar">${avatar ? `<img src="${escapeAttr(avatar)}" alt="${escapeAttr(person.name)}">` : `<div class="team-silhouette">👤</div>`}</div><div class="team-profile-name">${escapeAttr(person.name)}</div></div>`;
+  // Si una foto no carga (p. ej. enlace de Discord caducado) se prueba la siguiente y, al final, la silueta.
+  const own = person.pilot_id && typeof pilotDir!=='undefined' ? (pilotDir.byId.get(person.pilot_id)?.avatar_url||'') : '';
+  const mine = typeof currentUser!=='undefined' && currentUser && person.pilot_id===currentUser.id ? (currentUser.avatar||'') : '';
+  const fromDir = typeof pilotPhoto==='function' ? pilotPhoto(person.pilot_id, person.name) : '';
+  const photos = [...new Set([person.avatar, mine, own, fromDir].filter(Boolean))];
+  const avatar = photos[0] || '';
+  const img = avatar ? `<img src="${escapeAttr(avatar)}" alt="${escapeAttr(person.name)}" loading="lazy" data-fallbacks="${escapeAttr(photos.slice(1).join(' '))}" onerror="teamAvatarFallback(this)">` : '';
+  return `<div class="team-profile-card" onclick="event.stopPropagation();showPilotModal('${escapeAttr(person.name)}',this.querySelector('.team-avatar img')?.src||'','${escapeAttr(person.pilot_id||'')}')"><div class="team-avatar"><div class="team-silhouette">👤</div>${img}</div><div class="team-profile-name">${escapeAttr(person.name)}</div></div>`;
+}
+function teamAvatarFallback(img){
+  const rest=(img.dataset.fallbacks||'').split(' ').filter(Boolean);
+  if(!rest.length){img.remove();return}
+  img.dataset.fallbacks=rest.slice(1).join(' ');
+  img.src=rest[0];
 }
 function teamSocialHtml(team){
   // Equipos creados desde la web: enlaces validados y escapados. Los antiguos guardan HTML escrito por administración.
@@ -310,7 +201,12 @@ function teamSocialHtml(team){
 function showTeamModal(id){
   const team = embeddedTeamsData.find(t => Number(t.id) === Number(id));
   if(!team) return;
-  $('teamModalImg').src = team.logo;
+  const modalImg=$('teamModalImg'),modalLogo=modalImg?.parentElement;
+  modalImg.onerror=()=>modalImg.classList.add('hidden');
+  modalImg.classList.toggle('hidden',!team.logo);
+  modalImg.src = team.logo||'';
+  modalLogo?.querySelector('.team-modal-logo-fallback')?.remove();
+  if(modalLogo){const fb=document.createElement('div');fb.className='team-modal-logo team-modal-logo-fallback';fb.textContent=teamInitials(team.name);modalImg.after(fb)}
   $('teamModalName').textContent = team.name;
   $('teamModalInfo').innerHTML = `<h3>SEDE</h3><p>${escapeAttr(team.sede)}</p><h3>CREACIÓN</h3><p>${escapeAttr(team.creacion)}</p>${team.license?`<h3>LICENCIA DE EQUIPO</h3><p>${escapeAttr(team.license)}</p>`:''}<h3>PALMARÉS</h3><ul>${renderPalmaresList(team.palmares)}</ul>`;
   $('teamModalSocial').innerHTML = teamSocialHtml(team);
@@ -324,7 +220,7 @@ function teamModalBackdrop(event){ if(event.target && event.target.id === 'teamM
 
 async function showPilotModal(name, avatar='', pilotId=''){
   $('pilotModalName').textContent=name;
-  const setPhoto=url=>{$('pilotModalAvatar').innerHTML=url?'<img src="'+escapeAttr(url)+'" alt="'+escapeAttr(name)+'" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">':'<div class="team-silhouette">👤</div>'};
+  const setPhoto=url=>{$('pilotModalAvatar').innerHTML=url?'<img src="'+escapeAttr(url)+'" alt="'+escapeAttr(name)+'" style="width:100%;height:100%;object-fit:cover" onerror="this.outerHTML=\'<div class=&quot;team-silhouette&quot;>👤</div>\'">':'<div class="team-silhouette">👤</div>'};
   // Foto: la que venga del equipo, o la foto de perfil del piloto (o la de su ficha de equipo).
   const photo=avatar||(typeof pilotPhoto==='function'?pilotPhoto(pilotId,name):'');
   setPhoto(photo);
@@ -427,7 +323,7 @@ async function adminTeams(){
         <div class="form-grid">
           <div class="field"><label>ID equipo</label><input id="admTeamId" type="number" placeholder="auto"></div>
           <div class="field"><label>Nombre equipo</label><input id="admTeamName" placeholder="Nombre del equipo"></div>
-          <div class="field full"><label>Logo URL / ruta</label><input id="admTeamLogo" placeholder="logosequipos/logo.png" oninput="adminUpdateTeamPreview()"></div>
+          <div class="field full"><label>Logo del equipo</label><div class="admin-upload-row"><input id="admTeamLogo" placeholder="Sube el archivo o pega un enlace directo https://..." oninput="adminUpdateTeamPreview()"><label class="ghost-btn image-field-pick admin-upload-btn">📷 Subir<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="adminUploadInto('admTeamLogo','team-logo',this)"></label></div></div>
           <div class="field full"><label>Sede</label><input id="admTeamSede" placeholder="Cantabria | España"></div>
           <div class="field"><label>Creación</label><input id="admTeamCreacion" placeholder="01/01/2026 | 1ª temporada"></div>
           <div class="field"><label>Redes sociales HTML</label><input id="admTeamSocial" placeholder="<a href='...'>Instagram</a>"></div>
@@ -440,7 +336,7 @@ async function adminTeams(){
         <div class="admin-help">Vincula al director con su cuenta (<b>ID piloto real</b>) para que pueda aceptar o rechazar las solicitudes de su equipo desde su perfil.</div>
         <div class="form-grid">
           <div class="field"><label>Nombre director</label><input id="admTeamDirectorName" placeholder="Nombre director"></div>
-          <div class="field"><label>Foto director</label><input id="admTeamDirectorAvatar" placeholder="logosequipos/director.png"></div>
+          <div class="field"><label>Foto director</label><div class="admin-upload-row"><input id="admTeamDirectorAvatar" placeholder="Sube o pega https://..."><label class="ghost-btn image-field-pick admin-upload-btn">📷 Subir<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="adminUploadInto('admTeamDirectorAvatar','director',this)"></label></div></div>
           <div class="field"><label>ID piloto real del director</label><input id="admTeamDirectorPilotId" list="registeredPilotsList" placeholder="id del perfil registrado"></div>
           <div class="field"><label>Licencia de equipo</label><input id="admTeamLicense" placeholder="EQ26_0000"></div>
         </div>
@@ -490,7 +386,7 @@ function adminMemberRowHtml(member={}){
   const id=Date.now()+Math.floor(Math.random()*100000);
   return `<div class="member-row" data-member-row>
     <div class="field"><label>Nombre piloto</label><input data-member-name value="${escapeAttr(member.name||'')}" placeholder="Nombre Apellido"></div>
-    <div class="field"><label>Foto</label><input data-member-avatar value="${escapeAttr(member.avatar||'')}" placeholder="logosequipos/piloto.png"></div>
+    <div class="field"><label>Foto</label><input data-member-avatar value="${escapeAttr(member.avatar||'')}" placeholder="https://... (enlace directo)"></div>
     <div class="field"><label>ID piloto real</label><input data-member-pilot-id list="registeredPilotsList" value="${escapeAttr(member.pilot_id||member.driver_key||'')}" placeholder="id del perfil registrado"></div>
     <button class="member-remove" type="button" title="Quitar piloto" onclick="this.closest('[data-member-row]').remove()">×</button>
   </div>`;
@@ -509,6 +405,13 @@ function adminGetVisualMembers(){
     avatar:(row.querySelector('[data-member-avatar]')?.value||'').trim()||null,
     pilot_id:(row.querySelector('[data-member-pilot-id]')?.value||'').trim()
   })).filter(m=>m.name);
+}
+/* Sube una imagen a Supabase Storage y pone su enlace en el campo indicado. */
+async function adminUploadInto(inputId,kind,fileInput){
+  const file=fileInput.files?.[0]; fileInput.value=''; if(!file)return;
+  if(!IMAGE_TYPES.test(file.type))return toast('La imagen debe ser PNG, JPG, WEBP o GIF.');
+  if(file.size>3*1024*1024)return toast('La imagen pesa más de 3 MB.');
+  try{toast('Subiendo imagen...');const url=await uploadImageFile(file,kind);$(inputId).value=url;if(inputId==='admTeamLogo')adminUpdateTeamPreview();toast('Imagen subida. Pulsa Guardar para aplicarla.')}catch(e){toast(e.message)}
 }
 function adminUpdateTeamPreview(){
   const preview=$('admTeamPreview'); if(!preview)return;
@@ -534,6 +437,15 @@ async function adminSaveTeam(){
   if(val('admTeamLicense')||previous?.license!==undefined)team.license=val('admTeamLicense');
   if(previous?.social_links!==undefined)team.social_links=previous.social_links;
   if(!team.name)return toast('El nombre del equipo es obligatorio.');
+  // Mismas reglas que el resto de imágenes: enlaces directos y nada de Discord (caduca).
+  if(typeof normalizeImageUrl==='function'){
+    const check=(url,who)=>{const u=normalizeImageUrl(url);const p=u&&imageUrlProblem(u);if(p)throw new Error(`${who}: ${p}`);return u||null};
+    try{
+      team.logo=check(team.logo,'Logo')||'';
+      team.director.avatar=check(team.director.avatar,'Foto director');
+      team.members=team.members.map(m=>({...m,avatar:check(m.avatar,'Foto de '+(m.name||'miembro'))}));
+    }catch(e){return toast(e.message)}
+  }
   if(editing){embeddedTeamsData=embeddedTeamsData.map(t=>Number(t.id)===Number(editing)?team:t)}else{embeddedTeamsData.push(team)}
   try{
     await saveTeamToSupabase(team);
