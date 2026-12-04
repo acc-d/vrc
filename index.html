@@ -6,9 +6,12 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Virtual Rally Championship - VRC</title>
-<link rel="stylesheet" href="styles.css?v=20261128h"/>
-<link rel="stylesheet" href="theme.css?v=20261128h"/>
-<link rel="stylesheet" href="vrc.css?v=20261128h"/>
+<link rel="icon" type="image/png" sizes="32x32" href="imgs/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="48x48" href="imgs/favicon-48.png"/>
+<link rel="apple-touch-icon" href="imgs/apple-touch-icon.png"/>
+<link rel="stylesheet" href="styles.css?v=20261204c"/>
+<link rel="stylesheet" href="theme.css?v=20261204c"/>
+<link rel="stylesheet" href="vrc.css?v=20261204c"/>
 <script>try{var t=localStorage.getItem("vrc_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 
 </head>
@@ -20,9 +23,10 @@
 <svg class="fx-bolt fx-b2" viewBox="0 0 60 220"><path d="M34 0 L8 96 L28 96 L4 220 L56 76 L34 76 L52 0 Z"/></svg>
 <svg class="fx-bolt fx-b3" viewBox="0 0 60 220"><path d="M34 0 L8 96 L28 96 L4 220 L56 76 L34 76 L52 0 Z"/></svg>
 </div>
+<div class="leave-overlay" id="leaveOverlay" aria-hidden="true"><div class="leave-card"><img src="imgs/rally-logo.png" alt=""><span>Yendo al live timing…</span><i class="leave-bar"></i></div></div>
 <div class="loading-overlay" id="loadingOverlay">
 <div class="loading-card">
-<div class="vrc-logo lg" aria-hidden="true"><b>VRC</b></div>
+<img class="loading-vrc-logo" src="imgs/vrc-logo-nav.png" alt="VRC · Virtual Rally Championship">
 <h2>Bienvenido</h2>
 <p>Espere un momento mientras cargamos la web.</p>
 <div aria-hidden="true" class="loading-spinner"></div>
@@ -30,7 +34,7 @@
 </div>
 <div class="app">
 <header class="topbar" id="topbar">
-<a class="brand" href="#" onclick="showPage('home');return false" aria-label="Virtual Rally Championship · Inicio"><span class="vrc-logo" aria-hidden="true"><b>VRC</b></span><span class="brand-title"><b>VRC</b><span>Virtual Rally Championship</span></span></a>
+<a class="brand" href="#" onclick="showPage('home');return false" aria-label="Virtual Rally Championship · Inicio"><img class="brand-img" src="imgs/vrc-logo-nav.png" alt="VRC · Virtual Rally Championship" width="137" height="40"></a>
 <nav class="nav" id="mainNav" aria-label="Menú principal">
 <div class="nav-main">
 <button class="nav-btn active" data-nav="home" onclick="showPage('home')">Inicio</button>
@@ -476,15 +480,16 @@
     </div>
     <div class="history-modal-body" id="registrationHistoryBody"></div>
   </div>
-</div><div class="toast" id="toast"></div>
-<script src="i18n.js?v=20261128h"></script>
+</div><footer class="sponsors" aria-label="Patrocinadores"><div class="sponsors-title">Patrocinadores</div><div class="sponsor-marquee"><div class="sponsor-track"><div class="sponsor-group"><a class="sponsor" href="https://www.instant-gaming.com/?igr=VRCliga" target="_blank" rel="noopener" title="Instant Gaming"><img src="imgs/patrocinadores/instant-gaming.png" alt="Instant Gaming" loading="lazy"><span class="sponsor-label" data-i18n-skip>INSTANT<br>GAMING</span></a><a class="sponsor" href="https://discord.gg/EGFWHhwKBE" target="_blank" rel="noopener" title="Assetto Corsa Server Hosting"><img class="logo-dark" src="imgs/patrocinadores/assetto-corsa-hosting.png" alt="Assetto Corsa Server Hosting" loading="lazy"><img class="logo-light" src="imgs/patrocinadores/assetto-corsa-hosting-claro.png" alt="Assetto Corsa Server Hosting" loading="lazy"></a><a class="sponsor" href="https://discord.gg/tPsp3Wpvn4" target="_blank" rel="noopener" title="MD Tracks"><img class="logo-dark" src="imgs/patrocinadores/md-tracks.png" alt="MD Tracks" loading="lazy"><img class="logo-light" src="imgs/patrocinadores/md-tracks-claro.png" alt="MD Tracks" loading="lazy"></a><a class="sponsor" href="https://www.instagram.com/borjaramonfotografia/" target="_blank" rel="noopener" title="Borja Ramón Fotografía"><img class="logo-dark" src="imgs/patrocinadores/borja-ramon-fotografia.png" alt="Borja Ramón Fotografía" loading="lazy"><img class="logo-light" src="imgs/patrocinadores/borja-ramon-fotografia-claro.png" alt="Borja Ramón Fotografía" loading="lazy"></a></div></div></div></footer>
+<div class="toast" id="toast"></div>
+<script src="i18n.js?v=20261204c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script src="app.js?v=20261128h"></script>
-<script src="admin.js?v=20261128h"></script>
-<script src="community.js?v=20261128h"></script>
-<script src="extras.js?v=20261128h"></script>
-<script src="vrc.js?v=20261128h"></script>
-<script src="teams-licenses.js?v=20261128h"></script>
+<script src="app.js?v=20261204c"></script>
+<script src="admin.js?v=20261204c"></script>
+<script src="community.js?v=20261204c"></script>
+<script src="extras.js?v=20261204c"></script>
+<script src="vrc.js?v=20261204c"></script>
+<script src="teams-licenses.js?v=20261204c"></script>
 </body>
 </html>
 

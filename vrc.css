@@ -397,3 +397,45 @@ html[data-theme="dark"] .reg-actions .reg-accept{color:#4ade80}
 .admin-upload-row{display:flex;gap:8px;align-items:stretch}
 .admin-upload-row input{flex:1;min-width:0}
 .admin-upload-btn{display:inline-flex;align-items:center;white-space:nowrap;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px}
+
+/* ---------- Logo VRC en la barra de menú ---------- */
+.brand-img{display:block;height:40px;width:auto;filter:drop-shadow(0 3px 10px rgba(255,90,31,.25))}
+@media(max-width:520px){.brand-img{height:34px}}
+
+/* ---------- Pantalla "Yendo al live timing" (círculo naranja desde el botón Live) ---------- */
+.leave-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#f0441c,#a8260a 70%,#111);clip-path:circle(0 at var(--x,50%) var(--y,50%));visibility:hidden;pointer-events:none;transition:clip-path .65s cubic-bezier(.7,0,.3,1),visibility 0s linear .65s}
+.leave-overlay.active{clip-path:circle(150vmax at var(--x,50%) var(--y,50%));visibility:visible;pointer-events:auto;transition:clip-path .65s cubic-bezier(.7,0,.3,1)}
+.leave-card{display:flex;flex-direction:column;align-items:center;gap:22px;color:#fff;font:700 16px Arial,Helvetica,sans-serif;letter-spacing:.4px;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .3s ease .3s,transform .3s ease .3s}
+.leave-overlay.active .leave-card{opacity:1;transform:none}
+.leave-card img{width:300px;max-width:70vw;filter:drop-shadow(0 6px 18px #0005)}
+.leave-overlay.active .leave-card img{animation:leaveLogo 1s cubic-bezier(.22,1,.36,1) .35s both}
+.leave-bar{display:block;width:220px;height:4px;border-radius:3px;background:#ffffff40;overflow:hidden;position:relative}
+.leave-bar::after{content:'';position:absolute;inset:0;background:#fff;transform:translateX(-100%)}
+.leave-overlay.active .leave-bar::after{animation:leaveBar 2.6s ease-in-out .3s forwards}
+@keyframes leaveBar{to{transform:none}}
+@keyframes leaveLogo{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+
+/* ---------- Logo VRC en la pantalla de carga ("Bienvenido") ----------
+   El logo es blanco: en modo claro (tarjeta blanca) se pinta negro. */
+.loading-vrc-logo{display:block;width:230px;max-width:80%;height:auto;margin:0 auto 22px;filter:brightness(0) drop-shadow(0 6px 16px rgba(255,90,31,.25))}
+html[data-theme="dark"] .loading-vrc-logo{filter:drop-shadow(0 6px 18px rgba(255,90,31,.35))}
+
+/* ---------- Footer: patrocinadores en movimiento ---------- */
+.sponsors{background:#fff;color:#555;border-top:1px solid #e3e3e3;padding:18px 0 22px;margin-top:24px;position:relative;z-index:1}
+.sponsors-title{text-align:center;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#888;margin-bottom:14px}
+.sponsor-marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.sponsor-track{display:flex;width:max-content;animation:sponsorScroll 18s linear infinite}
+.sponsor-marquee:hover .sponsor-track,.sponsor-marquee:focus-within .sponsor-track{animation-play-state:paused}
+.sponsor-group{display:flex;align-items:center;gap:72px;padding-right:72px}
+.sponsor{display:flex;align-items:center;gap:10px;height:64px;color:#171717;text-decoration:none;transition:opacity .2s,transform .2s}
+.sponsor:hover,.sponsor:focus-visible{opacity:1;transform:scale(1.06)}
+.sponsor img{height:100%;width:auto;display:block}
+.sponsor-label{font:800 14px/1.05 Arial,Helvetica,sans-serif;letter-spacing:.04em}
+.sponsor .logo-dark{display:none}
+html[data-theme="dark"] .sponsors{background:#0d0d0d;color:#bbb;border-top-color:#262626}
+html[data-theme="dark"] .sponsor{color:#fff;opacity:.85}
+html[data-theme="dark"] .sponsor .logo-dark{display:block}
+html[data-theme="dark"] .sponsor .logo-light{display:none}
+@keyframes sponsorScroll{to{transform:translateX(calc(-1 * var(--sponsor-shift,50%)))}}
+@media(max-width:650px){.sponsor{height:46px}.sponsor-group{gap:44px;padding-right:44px}.sponsor-label{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.sponsor-track{animation:none;width:auto;justify-content:center;flex-wrap:wrap}.sponsor-group[aria-hidden]{display:none}.sponsor-group{flex-wrap:wrap;justify-content:center;padding:0 16px;gap:32px}}

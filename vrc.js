@@ -288,3 +288,43 @@ async function openChampionshipStandings(id){
 
 /* ---------- Arranque ---------- */
 initHeroSlides();
+
+/* ---------- Botón Live: pantalla "Yendo al live timing…" y luego navega ----------
+   Clic normal: animación de 3 s y se abre el live timing en esta pestaña.
+   Ctrl/Cmd/Mayús/rueda o "reducir movimiento": comportamiento normal del enlace. */
+(function(){
+  var overlay=document.getElementById('leaveOverlay');
+  if(!overlay)return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click',function(e){
+    var link=e.target.closest&&e.target.closest('a[href*="acc-d.github.io/tiempos-online"]');
+    if(!link||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||reduce)return;
+    e.preventDefault();
+    var r=link.getBoundingClientRect();
+    overlay.style.setProperty('--x',(r.left+r.width/2)+'px');
+    overlay.style.setProperty('--y',(r.top+r.height/2)+'px');
+    overlay.classList.add('active');
+    setTimeout(function(){window.location.href=link.href},3000);
+  });
+  window.addEventListener('pageshow',function(){overlay.classList.remove('active')});
+})();
+
+/* ---------- Patrocinadores: repetir los logos hasta cubrir siempre todo el ancho ---------- */
+(function(){
+  var marquee=document.querySelector('.sponsor-marquee'),track=marquee&&marquee.querySelector('.sponsor-track');
+  if(!track)return;
+  var first=track.querySelector('.sponsor-group'),SECONDS_PER_GROUP=18;
+  function fill(){
+    var gw=first.getBoundingClientRect().width;if(!gw)return;
+    var need=Math.ceil(marquee.clientWidth/gw)+1,groups=track.querySelectorAll('.sponsor-group');
+    for(var i=groups.length;i<need;i++){var c=first.cloneNode(true);c.setAttribute('aria-hidden','true');c.querySelectorAll('a').forEach(function(a){a.tabIndex=-1;a.setAttribute('aria-hidden','true')});c.querySelectorAll('img').forEach(function(im){im.alt='';im.loading='eager'});track.appendChild(c)}
+    track.style.setProperty('--sponsor-shift',gw+'px');
+    track.style.animationDuration=SECONDS_PER_GROUP+'s';
+  }
+  fill();
+  first.querySelectorAll('img').forEach(function(im){im.loading='eager';if(!im.complete)im.addEventListener('load',fill)});
+  window.addEventListener('load',fill);
+  /* Al cambiar de tema cambian los logos (claro/oscuro) y su ancho */
+  new MutationObserver(function(){setTimeout(fill,50)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fill,150)});
+})();

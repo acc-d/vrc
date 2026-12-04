@@ -83,7 +83,9 @@ function $(id){return document.getElementById(id)}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("[data-nav]").forEach(b=>b.classList.remove("active"));const nav=document.querySelector(`[data-nav="${id}"]`);if(nav)nav.classList.add("active");if(typeof onPageShown==="function")onPageShown(id);window.scrollTo(0,0)}
 function toggleUserMenu(e){e.stopPropagation();$("userMenu").classList.toggle("open")}function closeUserMenu(){$("userMenu").classList.remove("open")}document.addEventListener("click",closeUserMenu)
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("visible");setTimeout(()=>el.classList.remove("visible"),2800)}
-function hideLoading(){const el=$("loadingOverlay");if(el)el.classList.add("hidden")}
+/* Pantalla "Bienvenido": mínimo 3 s visible (más si la carga tarda más) */
+const LOADING_MIN_MS=3000;
+function hideLoading(){const el=$("loadingOverlay");if(!el)return;const wait=Math.max(0,LOADING_MIN_MS-performance.now());setTimeout(()=>el.classList.add("hidden"),wait)}
 
 const STANDINGS_POINTS=[35,30,27,25,21,19,17,15,13,11,9,7,5,3,1];
 const DESAFIO_PEUGEOT="Desafio Peugeot";

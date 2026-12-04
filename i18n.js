@@ -161,6 +161,8 @@ const DICT={
 'Accede a cada evento para poder acceder al tablón de anuncios, archivos descargables, inscripciones y sesiones.':'Open each event to access the notice board, downloadable files, entries and sessions.',
 'Ver eventos':'View events',
 'Abrir live timing':'Open live timing',
+'Yendo al live timing…':'Heading to live timing…',
+'Patrocinadores':'Sponsors',
 '🏆 Eventos próximos':'🏆 Upcoming events',
 '🏁 Pruebas finalizadas':'🏁 Finished rallies',
 'Resultados por temporada':'Results by season',
