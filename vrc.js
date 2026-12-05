@@ -37,16 +37,21 @@ function fitTopbar(){
   if(window.matchMedia('(max-width:1120px)').matches){bar.classList.remove('nav-compact');return}
   const wasOpen=bar.classList.contains('nav-open');
   bar.classList.remove('nav-compact','nav-open','nav-tight');
-  const main=bar.querySelector('.nav-main'),nav=bar.querySelector('.nav'),brand=bar.querySelector('.brand');
-  const overflow=el=>el&&el.scrollWidth>el.clientWidth+1;
-  const doesntFit=()=>overflow(main)||overflow(nav)||(brand&&nav&&brand.getBoundingClientRect().right>nav.getBoundingClientRect().left+1);
-  if(!doesntFit())return;
-  // 1º: quitar el texto junto al logo (el logo ya dice VRC). 2º: menú ☰.
-  bar.classList.add('nav-tight');
-  if(!doesntFit())return;
-  bar.classList.remove('nav-tight');
-  bar.classList.add('nav-compact');
-  if(wasOpen)bar.classList.add('nav-open');
+  // Los desplegables abiertos (Comunidad, cuenta) sobresalen de la barra y engañan a
+  // scrollWidth: se ocultan solo mientras se mide.
+  bar.classList.add('nav-measure');
+  try{
+    const main=bar.querySelector('.nav-main'),nav=bar.querySelector('.nav'),brand=bar.querySelector('.brand');
+    const overflow=el=>el&&el.scrollWidth>el.clientWidth+1;
+    const doesntFit=()=>overflow(main)||overflow(nav)||(brand&&nav&&brand.getBoundingClientRect().right>nav.getBoundingClientRect().left+1);
+    if(!doesntFit())return;
+    // 1º: quitar el texto junto al logo (el logo ya dice VRC). 2º: menú ☰.
+    bar.classList.add('nav-tight');
+    if(!doesntFit())return;
+    bar.classList.remove('nav-tight');
+    bar.classList.add('nav-compact');
+    if(wasOpen)bar.classList.add('nav-open');
+  }finally{bar.classList.remove('nav-measure')}
 }
 let fitTopbarRaf=0;
 function scheduleFitTopbar(){cancelAnimationFrame(fitTopbarRaf);fitTopbarRaf=requestAnimationFrame(fitTopbar)}
