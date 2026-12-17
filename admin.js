@@ -375,28 +375,51 @@ function openRegistrationTableModal(){
   modal.classList.add('visible');
   document.body.style.overflow='hidden';
 }
+// Copilotos de relleno (".", "-", "no", "nadie"...) se tratan como vacíos. Lo usan la exportación y el formulario de inscripción.
+const CODRIVER_PLACEHOLDERS=new Set(['no','nadie','ninguno','ninguna','nessuno','nobody','none','nil','null','na','n/a','x','xx','xxx','sin copiloto','no tengo','no hay','sin','tbd','pendiente','?']);
+function isPlaceholderCodriver(v){
+  const t=String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  if(!t)return true;
+  if(!/[a-z0-9]/.test(t))return true; // solo signos: ".", "-", "...", "--"
+  return CODRIVER_PLACEHOLDERS.has(t.replace(/[.\-_,;:!¡¿]+$/g,'').trim());
+}
 // Exporta los inscritos del evento seleccionado a CSV (Excel en español: separador ';' y UTF-8 con BOM).
-function adminExportRegistrationsCsv(){
+// mode 'full': todas las columnas, solo para uso interno del admin.
+// mode 'live': para el live timing público, sin datos personales y solo inscripciones aceptadas.
+function adminExportRegistrationsCsv(mode='full'){
   if(!adminGuard())return;
+  const live=mode==='live';
   const eventId=adminSelectedRegistrationEventId;
   const ev=adminState.events.find(e=>e.id===eventId)||{};
   const sessionOrder=new Map(adminState.sessions.filter(s=>s.event_id===eventId).sort((a,b)=>String(a.fecha_hora||'').localeCompare(String(b.fecha_hora||''))).map((s,i)=>[s.id,i]));
-  const regs=adminState.registrations.filter(r=>r.event_id===eventId).sort((a,b)=>
-    (sessionOrder.get(a.session_id)??99)-(sessionOrder.get(b.session_id)??99) || String(a.created_at||'').localeCompare(String(b.created_at||'')));
-  if(!regs.length)return toast('No hay inscripciones para exportar en este evento.');
-  const cell=v=>{let t=String(v??'');if(/^[=+@\t\r]/.test(t))t="'"+t;return /[;"\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
-  const head=['Nº','Piloto','Licencia piloto','Steam ID','Nacionalidad','Email','Equipo','Licencia equipo','Copiloto','Nacionalidad copiloto','Coche','Categoría','Sesión','Fecha sesión','Estado','Fecha inscripción'];
+  let regs=adminState.registrations.filter(r=>r.event_id===eventId);
+  if(live)regs=regs.filter(r=>registrationApprovalStatus(r)==='approved');
+  regs.sort((a,b)=>(sessionOrder.get(a.session_id)??99)-(sessionOrder.get(b.session_id)??99) || String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  if(!regs.length)return toast(live?'No hay inscripciones aceptadas para exportar en este evento.':'No hay inscripciones para exportar en este evento.');
+  // Limpia cada campo: saltos de línea/tabs internos a espacio, espacios sobrantes fuera; protege contra fórmulas en Excel.
+  const clean=v=>String(v??'').replace(/[\r\n\t]+/g,' ').replace(/ {2,}/g,' ').trim();
+  const cell=v=>{let t=clean(v);if(/^[=+@]/.test(t))t="'"+t;return /[;"]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+  const codriver=r=>isPlaceholderCodriver(r.copiloto)?'':r.copiloto;
+  const bib=(r,i)=>{const d=clean(r.dorsal);return d||i+1}; // dorsal real si existe la columna y tiene valor
+  const head=live
+    ?['Nº','Piloto','Copiloto','Equipo','Coche','Categoría','Sesión']
+    :['Nº','Piloto','Licencia piloto','Steam ID','Nacionalidad','Email','Equipo','Licencia equipo','Copiloto','Nacionalidad copiloto','Coche','Categoría','Sesión','Fecha sesión','Estado','Fecha inscripción'];
   const lines=regs.map((r,i)=>{
     const p=adminState.profiles.find(x=>x.id===r.pilot_id)||{};
     const s=adminState.sessions.find(x=>x.id===r.session_id)||{};
-    return [i+1,`${p.nombre||''} ${p.apellido||''}`.trim(),p.licencia_piloto,p.steam_id,p.nacionalidad,p.email,p.equipo,p.licencia_equipo,r.copiloto,r.nacionalidad_copiloto,r.coche,r.categoria,s.nombre||r.session_id,s.fecha_hora?new Date(s.fecha_hora).toLocaleString('es-ES'):'',registrationApprovalLabel(r),r.created_at?new Date(r.created_at).toLocaleString('es-ES'):''].map(cell).join(';');
+    const pilot=`${clean(p.nombre)} ${clean(p.apellido)}`.trim();
+    const session=s.nombre||r.session_id;
+    const row=live
+      ?[bib(r,i),pilot,codriver(r),p.equipo,r.coche,r.categoria,session]
+      :[bib(r,i),pilot,p.licencia_piloto,p.steam_id,p.nacionalidad,p.email,p.equipo,p.licencia_equipo,codriver(r),codriver(r)?r.nacionalidad_copiloto:'',r.coche,r.categoria,session,s.fecha_hora?new Date(s.fecha_hora).toLocaleString('es-ES'):'',registrationApprovalLabel(r),r.created_at?new Date(r.created_at).toLocaleString('es-ES'):''];
+    return row.map(cell).join(';');
   });
   const csv='\ufeff'+[head.map(cell).join(';'),...lines].join('\r\n');
   const name=(ev.nombre||'evento').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'')||'evento';
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download=`inscritos-${name}.csv`;document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=url;a.download=`${live?'livetiming':'inscritos'}-${name}.csv`;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast(`Exportados ${regs.length} inscritos.`);
+  toast(`Exportados ${regs.length} inscritos${live?' para el live timing':''}.`);
 }
 function closeRegistrationTableModal(){
   const modal=$('registrationTableModal');
@@ -486,6 +509,7 @@ async function adminSaveRegistration(){
   const ev=adminState.events.find(e=>e.id===reg?.event_id);
   const requiereCopiloto = ev?.requiere_copiloto !== false;
   if(!payload.categoria||!payload.coche||!payload.session_id||(requiereCopiloto&&(!payload.copiloto||!payload.nacionalidad_copiloto)))return toast('Rellena los campos obligatorios.');
+  if(requiereCopiloto&&isPlaceholderCodriver(payload.copiloto))return toast('Escribe el nombre real del copiloto.');
   const {error}=await supabaseClient.from('registrations').update(payload).eq('id',id);
   if(error)return toast(error.message);
   toast('Inscripción actualizada.');

@@ -501,6 +501,7 @@ const DICT={
 'No se pudo subir la imagen:':'Could not upload the image:',
 
 /* ---------- Avisos (toasts) y confirmaciones ---------- */
+'Escribe el nombre real del copiloto.':'Enter the co-driver\'s real name.',
 'Ajuste aplicado.':'Adjustment applied.',
 'Ajuste borrado.':'Adjustment deleted.',
 'Editando equipo. Guarda para aplicar cambios.':'Editing team. Save to apply changes.',

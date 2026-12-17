@@ -440,7 +440,7 @@
       <div class="registration-table-modal-title">Inscripciones por evento</div>
       <div class="registration-table-modal-subtitle" id="registrationTableModalSubtitle"></div>
     </div>
-    <div class="form-actions" style="margin:0"><button class="ghost-btn" onclick="adminExportRegistrationsCsv()">⬇ Exportar CSV</button><button class="ghost-btn" onclick="closeRegistrationTableModal()">Cerrar</button></div>
+    <div class="form-actions" style="margin:0"><button class="ghost-btn" title="Todas las columnas, con datos personales. Solo uso interno." onclick="adminExportRegistrationsCsv('full')">⬇ CSV completo</button><button class="ghost-btn" title="Sin email, Steam ID ni licencias. Solo inscripciones aceptadas." onclick="adminExportRegistrationsCsv('live')">⬇ CSV live timing</button><button class="ghost-btn" onclick="closeRegistrationTableModal()">Cerrar</button></div>
   </div>
   <div class="registration-table-modal-body" id="registrationTableModalBody"></div>
 </div>
@@ -482,10 +482,10 @@
   </div>
 </div><footer class="sponsors" aria-label="Patrocinadores"><div class="sponsors-title">Patrocinadores</div><div class="sponsor-marquee"><div class="sponsor-track"><div class="sponsor-group"><a class="sponsor" href="https://www.instant-gaming.com/?igr=VRCliga" target="_blank" rel="noopener" title="Instant Gaming"><img src="imgs/patrocinadores/instant-gaming.png" alt="Instant Gaming" loading="lazy"><span class="sponsor-label" data-i18n-skip>INSTANT<br>GAMING</span></a><a class="sponsor" href="https://discord.gg/EGFWHhwKBE" target="_blank" rel="noopener" title="Assetto Corsa Server Hosting"><img class="logo-dark" src="imgs/patrocinadores/assetto-corsa-hosting.png" alt="Assetto Corsa Server Hosting" loading="lazy"><img class="logo-light" src="imgs/patrocinadores/assetto-corsa-hosting-claro.png" alt="Assetto Corsa Server Hosting" loading="lazy"></a><a class="sponsor" href="https://discord.gg/tPsp3Wpvn4" target="_blank" rel="noopener" title="MD Tracks"><img class="logo-dark" src="imgs/patrocinadores/md-tracks.png" alt="MD Tracks" loading="lazy"><img class="logo-light" src="imgs/patrocinadores/md-tracks-claro.png" alt="MD Tracks" loading="lazy"></a><a class="sponsor" href="https://www.instagram.com/borjaramonfotografia/" target="_blank" rel="noopener" title="Borja Ramón Fotografía"><img class="logo-dark" src="imgs/patrocinadores/borja-ramon-fotografia.png" alt="Borja Ramón Fotografía" loading="lazy"><img class="logo-light" src="imgs/patrocinadores/borja-ramon-fotografia-claro.png" alt="Borja Ramón Fotografía" loading="lazy"></a></div></div></div></footer>
 <div class="toast" id="toast"></div>
-<script src="i18n.js?v=20261217b"></script>
+<script src="i18n.js?v=20261217c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script src="app.js?v=20261217b"></script>
-<script src="admin.js?v=20261217e"></script>
+<script src="app.js?v=20261217c"></script>
+<script src="admin.js?v=20261217f"></script>
 <script src="community.js?v=20261217a"></script>
 <script src="extras.js?v=20261204c"></script>
 <script src="vrc.js?v=20261205a"></script>

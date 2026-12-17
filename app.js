@@ -815,7 +815,8 @@ async function confirmEntryInner(){
   const sr=await checkSrRequirement(e);
   if(!sr.ok)return toast(sr.message);
   const entry={coDriver:needsCodriver?$("coDriver").value.trim():"",coNationality:coNationalityValue,coCcaa:needsCodriver&&$("coNationality").value==="España"?$("coCcaa").value:"",category:categoryOption?categoryOption.textContent:$("categorySelect").value,car:$("carSelect").value,sessionId:$("sessionSelect").value,createdAt:new Date().toISOString(),sessionChangeCount:0,vehicleChangeCount:0};
-  if(needsCodriver&&!entry.coDriver||needsCodriver&&!entry.coNationality)return toast("Rellena copiloto y nacionalidad del copiloto.");if(needsCodriver&&entry.coNationality==="España"&&!entry.coCcaa)return toast("Selecciona la comunidad autónoma del copiloto.");
+  if(needsCodriver&&!entry.coDriver||needsCodriver&&!entry.coNationality)return toast("Rellena copiloto y nacionalidad del copiloto.");
+  if(needsCodriver&&typeof isPlaceholderCodriver==="function"&&isPlaceholderCodriver(entry.coDriver))return toast("Escribe el nombre real del copiloto.");if(needsCodriver&&entry.coNationality==="España"&&!entry.coCcaa)return toast("Selecciona la comunidad autónoma del copiloto.");
   const {error}=await supabaseClient.from("registrations").insert({event_id:currentEventId,pilot_id:currentUser.id,copiloto:entry.coDriver,nacionalidad_copiloto:entry.coNationality,copiloto_comunidad_autonoma:entry.coCcaa,categoria:entry.category,coche:entry.car,session_id:entry.sessionId});
   if(error)return toast(error.message);
   saveEntry(currentEventId,entry);await loadMyRegistrations();await loadPublicEvents();toast("Inscripción enviada. Podrás ver los archivos de tu sesión cuando la organización la acepte.");openEvent(currentEventId)
