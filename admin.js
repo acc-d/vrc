@@ -269,7 +269,7 @@ async function adminRegistrations(){
 
     const [regRes, profileRes] = await Promise.all([
       withTimeout(regQuery, 9000, 'inscripciones'),
-      withTimeout(supabaseClient.from('profiles').select('id,nombre,apellido,email,equipo,licencia_piloto,licencia_equipo'), 9000, 'perfiles')
+      withTimeout(supabaseClient.from('profiles').select('id,nombre,apellido,email,equipo,licencia_piloto,licencia_equipo,steam_id,nacionalidad'), 9000, 'perfiles')
     ]);
 
     if(regRes.error){
@@ -374,6 +374,29 @@ function openRegistrationTableModal(){
   if(!modal)return;
   modal.classList.add('visible');
   document.body.style.overflow='hidden';
+}
+// Exporta los inscritos del evento seleccionado a CSV (Excel en español: separador ';' y UTF-8 con BOM).
+function adminExportRegistrationsCsv(){
+  if(!adminGuard())return;
+  const eventId=adminSelectedRegistrationEventId;
+  const ev=adminState.events.find(e=>e.id===eventId)||{};
+  const sessionOrder=new Map(adminState.sessions.filter(s=>s.event_id===eventId).sort((a,b)=>String(a.fecha_hora||'').localeCompare(String(b.fecha_hora||''))).map((s,i)=>[s.id,i]));
+  const regs=adminState.registrations.filter(r=>r.event_id===eventId).sort((a,b)=>
+    (sessionOrder.get(a.session_id)??99)-(sessionOrder.get(b.session_id)??99) || String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  if(!regs.length)return toast('No hay inscripciones para exportar en este evento.');
+  const cell=v=>{let t=String(v??'');if(/^[=+@\t\r]/.test(t))t="'"+t;return /[;"\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+  const head=['Nº','Piloto','Licencia piloto','Steam ID','Nacionalidad','Email','Equipo','Licencia equipo','Copiloto','Nacionalidad copiloto','Coche','Categoría','Sesión','Fecha sesión','Estado','Fecha inscripción'];
+  const lines=regs.map((r,i)=>{
+    const p=adminState.profiles.find(x=>x.id===r.pilot_id)||{};
+    const s=adminState.sessions.find(x=>x.id===r.session_id)||{};
+    return [i+1,`${p.nombre||''} ${p.apellido||''}`.trim(),p.licencia_piloto,p.steam_id,p.nacionalidad,p.email,p.equipo,p.licencia_equipo,r.copiloto,r.nacionalidad_copiloto,r.coche,r.categoria,s.nombre||r.session_id,s.fecha_hora?new Date(s.fecha_hora).toLocaleString('es-ES'):'',registrationApprovalLabel(r),r.created_at?new Date(r.created_at).toLocaleString('es-ES'):''].map(cell).join(';');
+  });
+  const csv='\ufeff'+[head.map(cell).join(';'),...lines].join('\r\n');
+  const name=(ev.nombre||'evento').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'')||'evento';
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=`inscritos-${name}.csv`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(`Exportados ${regs.length} inscritos.`);
 }
 function closeRegistrationTableModal(){
   const modal=$('registrationTableModal');
