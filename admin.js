@@ -333,7 +333,7 @@ async function adminRegistrations(){
           <div class="field full"><label>Sesión</label><select id="admEditRegSession">${editSessions.map(s=>`<option value="${s.id}" ${s.id===editing.session_id?'selected':''}>${s.nombre||s.id} · ${s.fecha_hora?new Date(s.fecha_hora).toLocaleString('es-ES'):'sin fecha'}</option>`).join('')}</select></div>
         </div>
         <div class="form-actions">
-          <button class="ghost-btn" onclick="adminEditingRegistrationId=null;adminRegistrations()">Cancelar</button>
+          <button class="ghost-btn" onclick="adminEditingRegistrationId=null;adminRegistrations().then(adminReopenRegTableIfNeeded)">Cancelar</button>
           <button class="submit-btn" onclick="adminSaveRegistration()">Guardar cambios</button>
         </div>
       </div>`:'';
@@ -383,7 +383,20 @@ function closeRegistrationTableModal(){
   adminEditingRegistrationId=null;
   adminRegistrations();
 }
-function adminEditRegistration(id){adminEditingRegistrationId=id;adminRegistrations()}
+let adminReopenRegTableAfterEdit=false;
+async function adminEditRegistration(id){
+  const modal=$('registrationTableModal');
+  adminReopenRegTableAfterEdit=!!(modal&&modal.classList.contains('visible'));
+  closeRegistrationTableModal();
+  adminEditingRegistrationId=id;
+  await adminRegistrations();
+  const field=$('admEditRegId');
+  const box=field&&field.closest('.admin-box');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function adminReopenRegTableIfNeeded(){
+  if(adminReopenRegTableAfterEdit){adminReopenRegTableAfterEdit=false;openRegistrationTableModal();}
+}
 function adminRefreshRegistrationCars(){
   const reg=adminState.registrations.find(r=>r.id===adminEditingRegistrationId);
   if(!reg||!$('admEditRegCar'))return;
@@ -456,6 +469,7 @@ async function adminSaveRegistration(){
   await loadMyRegistrations();
   adminBaseLoadedAt=0;
   await adminRegistrations();
+  adminReopenRegTableIfNeeded();
 }
 async function adminDeleteRegistration(id){
   if(!confirm('¿Borrar esta inscripción? El piloto dejará de aparecer inscrito en la prueba.'))return;
