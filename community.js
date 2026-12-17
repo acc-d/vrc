@@ -6,6 +6,8 @@
 
 /* ---------- Utilidades ---------- */
 function escHtml(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+// Texto dentro de onclick="f('...')": escapa para JS y luego para HTML (nombres con apóstrofo, p. ej. D'Angelo).
+function jsArg(v){return escHtml(String(v??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' '))}
 function round2(n){return Math.round(n*100)/100}
 function fmtSr(n){return Number(n).toFixed(2)}
 function fmtSigned(n){const v=round2(n);return (v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(2)}
@@ -224,7 +226,7 @@ function renderProfileTeamRequests(){
   const mgr=$('profileTeamManager'),mine=$('profileTeamRequests'); if(!mgr||!mine)return;
   const directed=myDirectedTeam();
   mgr.innerHTML=directed?`<div class="manager-box"><div class="manager-head"><b>⭐ Eres el team manager de ${escHtml(directed.name)}</b>${directed.license?`<span class="chip ok">Licencia ${escHtml(directed.license)}</span>`:`<button class="mini-btn primary" onclick="assignMyTeamLicense()">Obtener licencia de equipo</button>`}</div>
-    ${managerJoinRequests.length?managerJoinRequests.map(r=>`<div class="request-row"><span class="request-who">${avatarHtml(pilotPhoto(r.pilot_id,r.pilot_name),r.pilot_name,'pilot-photo sm')}<span><b>${escHtml(r.pilot_name||'Piloto')}</b><small>${escHtml(shortDate(r.created_at))}${r.message?` · “${escHtml(r.message)}”`:''}</small></span></span><span class="request-actions"><button class="mini-btn" onclick="showPilotModal('${escHtml(r.pilot_name||'')}','','${escHtml(r.pilot_id)}')">Historial</button><button class="mini-btn danger" onclick="respondJoinRequest('${escHtml(r.id)}',false)">Rechazar</button><button class="mini-btn primary" onclick="respondJoinRequest('${escHtml(r.id)}',true)">Aceptar</button></span></div>`).join(''):'<p class="empty">No hay solicitudes pendientes para tu equipo.</p>'}</div>`:'';
+    ${managerJoinRequests.length?managerJoinRequests.map(r=>`<div class="request-row"><span class="request-who">${avatarHtml(pilotPhoto(r.pilot_id,r.pilot_name),r.pilot_name,'pilot-photo sm')}<span><b>${escHtml(r.pilot_name||'Piloto')}</b><small>${escHtml(shortDate(r.created_at))}${r.message?` · “${escHtml(r.message)}”`:''}</small></span></span><span class="request-actions"><button class="mini-btn" onclick="showPilotModal('${jsArg(r.pilot_name||'')}','','${escHtml(r.pilot_id)}')">Historial</button><button class="mini-btn danger" onclick="respondJoinRequest('${escHtml(r.id)}',false)">Rechazar</button><button class="mini-btn primary" onclick="respondJoinRequest('${escHtml(r.id)}',true)">Aceptar</button></span></div>`).join(''):'<p class="empty">No hay solicitudes pendientes para tu equipo.</p>'}</div>`:'';
   const labels={pending:['⏳ Pendiente',''],accepted:['✔ Aceptada','ok'],rejected:['✖ Rechazada','bad'],cancelled:['Cancelada','']};
   const recent=myJoinRequests.slice(0,5);
   mine.innerHTML=recent.length?`<div class="my-requests"><small class="my-requests-title">Mis solicitudes</small>${recent.map(r=>{const [txt,cls]=labels[r.status]||[r.status,''];return `<div class="request-row"><span><b>${escHtml(r.team_name||'Equipo')}</b><small>${escHtml(shortDate(r.created_at))}</small></span><span class="request-actions"><span class="chip ${cls}">${txt}</span>${r.status==='pending'?`<button class="mini-btn" onclick="cancelJoinRequest('${escHtml(r.id)}')">Cancelar</button>`:''}</span></div>`}).join('')}</div>`:'';
@@ -630,7 +632,7 @@ function setRankingClass(value){rankState.cls=value;renderRanking()}
 function setRankingSearch(value){rankState.q=value;renderRankingTable()}
 function rankRowHtml(r){
   const name=pilotFullName(r.p)||'Piloto',mine=currentUser?.id===r.p.id;
-  return `<tr class="${mine?'is-me':''}" onclick="showPilotModal('${escHtml(name)}','','${escHtml(r.p.id)}')">
+  return `<tr class="${mine?'is-me':''}" onclick="showPilotModal('${jsArg(name)}','','${escHtml(r.p.id)}')">
     <td data-label="#"><span class="rank-pos">${r.pos}</span></td>
     <td data-label="Piloto"><b>${escHtml(name)}</b>${mine?' <span class="chip ok">Tú</span>':''}</td>
     <td data-label="Equipo">${escHtml(r.p.equipo||'—')}</td>
@@ -648,7 +650,7 @@ function renderRanking(){
   const box=$('rankingContent'); if(!box)return;
   const top=rankState.rows.slice(0,3);
   const medals=['🥇','🥈','🥉'];
-  const podium=top.length?`<div class="podium">${top.map((r,i)=>{const c=SR_CLASSES[r.res.cls];const name=pilotFullName(r.p);return `<div class="podium-card p${i+1}" onclick="showPilotModal('${escHtml(name)}','','${escHtml(r.p.id)}')"><span class="podium-photo-wrap">${avatarHtml(pilotPhoto(r.p.id,name),name,'pilot-photo podium-photo')}<span class="podium-medal">${medals[i]}</span></span>${licBadge(r.res.cls,r.res.sr,'lg')}<b>${escHtml(pilotFullName(r.p)||'Piloto')}</b><small>${escHtml(r.p.equipo||'Sin equipo')} · ${c.name}</small></div>`}).join('')}</div>`:'';
+  const podium=top.length?`<div class="podium">${top.map((r,i)=>{const c=SR_CLASSES[r.res.cls];const name=pilotFullName(r.p);return `<div class="podium-card p${i+1}" onclick="showPilotModal('${jsArg(name)}','','${escHtml(r.p.id)}')"><span class="podium-photo-wrap">${avatarHtml(pilotPhoto(r.p.id,name),name,'pilot-photo podium-photo')}<span class="podium-medal">${medals[i]}</span></span>${licBadge(r.res.cls,r.res.sr,'lg')}<b>${escHtml(pilotFullName(r.p)||'Piloto')}</b><small>${escHtml(r.p.equipo||'Sin equipo')} · ${c.name}</small></div>`}).join('')}</div>`:'';
   const chips=[['all','Todas'],...SR_CLASSES.map(c=>[c.key,c.key==='PRO'?'Pro':c.key==='R'?'Rookie':c.key])];
   const me=currentUser?rankState.rows.find(r=>r.p.id===currentUser.id):null;
   box.innerHTML=`${podium}

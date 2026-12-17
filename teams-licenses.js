@@ -184,7 +184,7 @@ function teamProfile(person){
   const photos = [...new Set([person.avatar, mine, own, fromDir].filter(Boolean))];
   const avatar = photos[0] || '';
   const img = avatar ? `<img src="${escapeAttr(avatar)}" alt="${escapeAttr(person.name)}" loading="lazy" data-fallbacks="${escapeAttr(photos.slice(1).join(' '))}" onerror="teamAvatarFallback(this)">` : '';
-  return `<div class="team-profile-card" onclick="event.stopPropagation();showPilotModal('${escapeAttr(person.name)}',this.querySelector('.team-avatar img')?.src||'','${escapeAttr(person.pilot_id||'')}')"><div class="team-avatar"><div class="team-silhouette">👤</div>${img}</div><div class="team-profile-name">${escapeAttr(person.name)}</div></div>`;
+  return `<div class="team-profile-card" onclick="event.stopPropagation();showPilotModal('${jsArg(person.name)}',this.querySelector('.team-avatar img')?.src||'','${escapeAttr(person.pilot_id||'')}')"><div class="team-avatar"><div class="team-silhouette">👤</div>${img}</div><div class="team-profile-name">${escapeAttr(person.name)}</div></div>`;
 }
 function teamAvatarFallback(img){
   const rest=(img.dataset.fallbacks||'').split(' ').filter(Boolean);

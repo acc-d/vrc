@@ -76,7 +76,6 @@ supabaseClient.auth.onAuthStateChange(async (event, session)=>{
 let currentUser = null;
 let currentEventId = null;
 let events = [];
-let publicRegistrations = [];
 let myRegistrations = [];
 let entryMode = "new";
 function $(id){return document.getElementById(id)}
@@ -340,11 +339,11 @@ async function loadPublicEvents(){
     safeSelect("championship_categories","*",null,true),
     safeSelect("event_cars","*",null,true),
     safeSelect("event_categories","*",null,true),
-    safeSelect("registrations","*","created_at",false),
+    // Solo hacen falta estas dos columnas para contar inscritos y plazas.
+    safeSelect("registrations","event_id,session_id",null,true),
     safeSelect("session_files","*","created_at",true)
   ]);
 
-  publicRegistrations = registrations;
   events = dbEvents.map(ev=>{
     const evSessions=sessions.filter(s=>s.event_id===ev.id).map(s=>{
       const taken=registrations.filter(r=>r.session_id===s.id).length;
@@ -572,7 +571,7 @@ async function startEntry(id){
   if(getEntry(id)){toast("Ya estás inscrito. Usa los botones de cambio disponibles en el resumen del evento.");return}
   const e=events.find(x=>x.id===id);
   if(!e){toast("Evento no encontrado.");return}
-  if(!isRegistrationOpen(e))return toast(registrationHasClosed(e)?"Las inscripciones de esta prueba ya estan cerradas.":"Las inscripciones de esta prueba todavia no estan abiertas.");
+  if(!isRegistrationOpen(e))return toast(registrationHasClosed(e)?"Las inscripciones de esta prueba ya están cerradas.":"Las inscripciones de esta prueba todavía no están abiertas.");
   if(!e.sessions.length){toast("Este evento todavía no tiene sesiones configuradas.");return}
   if(!e.categories.length||!e.cars.length){toast("El campeonato de este evento todavía no tiene coches o categorías configuradas.");return}
   const sr=await checkSrRequirement(e);
@@ -719,7 +718,7 @@ async function resetPassword(){
 
 async function logoutUser(){await supabaseClient.auth.signOut();currentUser=null;localStorage.removeItem("acc_user");clearAllLocalEntries();myRegistrations=[];updateUserMenu();toast("Sesión cerrada.");showPage("home")}
 function updateUserMenu(){const logged=!!currentUser,isAdmin=currentUser?.role==="admin";if(typeof updateAccountButton==="function")updateAccountButton();$("userChip").textContent=logged?`✅ ${currentUser.name} ${currentUser.lastName||""}`:"";$("userChip").classList.toggle("visible",logged);$("menuLogin").classList.toggle("hidden",logged);$("menuRegister").classList.toggle("hidden",logged);$("menuProfile").classList.toggle("hidden",!logged);$("menuSafety").classList.toggle("hidden",!logged);$("menuLogout").classList.toggle("hidden",!logged);$("menuAdmin").classList.toggle("hidden",!isAdmin);$("adminNavBtn").classList.toggle("hidden",!isAdmin)}
-function openProfile(){if(!currentUser){toast("Debes iniciar sesion.");showPage("login");return}$("profileName").value=currentUser.name||"";$("profileLastName").value=currentUser.lastName||"";$("profileSteam").value=currentUser.steam||"";$("profileLicense").value=currentUser.license||"";$("profileTeam").value=currentUser.team||"";$("profileTeamLicense").value=currentUser.teamLicense||"";setNationalityValue("profileNationality","profileNationalityOther","profileCcaaWrap","profileNationalityOtherWrap",currentUser.nationality||"");$("profileCcaa").value=currentUser.ccaa||"";$("profileEmail").value=currentUser.email||"";if(typeof renderImageField==="function")renderImageField("profileAvatarField","avatar",currentUser.avatar||"");showPage("profile")}
+function openProfile(){if(!currentUser){toast("Debes iniciar sesión.");showPage("login");return}$("profileName").value=currentUser.name||"";$("profileLastName").value=currentUser.lastName||"";$("profileSteam").value=currentUser.steam||"";$("profileLicense").value=currentUser.license||"";$("profileTeam").value=currentUser.team||"";$("profileTeamLicense").value=currentUser.teamLicense||"";setNationalityValue("profileNationality","profileNationalityOther","profileCcaaWrap","profileNationalityOtherWrap",currentUser.nationality||"");$("profileCcaa").value=currentUser.ccaa||"";$("profileEmail").value=currentUser.email||"";if(typeof renderImageField==="function")renderImageField("profileAvatarField","avatar",currentUser.avatar||"");showPage("profile")}
 async function saveProfile(){
   if(!currentUser)return toast("Sesion caducada.");
   const isSpain=normalizeDriverName($("profileNationality").value)==="espana";
@@ -762,7 +761,14 @@ async function recordRegistrationChange(payload){
   }
   return false;
 }
+// Evita inscripciones duplicadas por doble clic mientras se procesa la primera.
+let confirmEntryBusy=false;
 async function confirmEntry(){
+  if(confirmEntryBusy)return;
+  confirmEntryBusy=true;
+  try{await confirmEntryInner()}finally{confirmEntryBusy=false}
+}
+async function confirmEntryInner(){
   if(!currentUser)return toast("Debes iniciar sesión.");
   await loadPublicEvents();
   await loadMyRegistrations();
@@ -776,7 +782,7 @@ async function confirmEntry(){
     const newSessionId=$("sessionSelect").value;
     if(newSessionId===existing.sessionId)return toast("Elige una sesión distinta.");
     const targetSession=e.sessions.find(s=>s.id===newSessionId);
-    if(!sessionIsOpen(targetSession))return toast("Esta sesion ya no tiene plazas disponibles.");
+    if(!sessionIsOpen(targetSession))return toast("Esta sesión ya no tiene plazas disponibles.");
     const {error}=await supabaseClient.rpc("change_registration_session",{p_registration_id:existing.id,p_new_session_id:newSessionId});
     if(error)return toast(error.message);
     await recordRegistrationChange({registrationId:existing.id,eventId:currentEventId,pilotId:currentUser.id,changeType:"session",oldSessionId:existing.sessionId,newSessionId});
@@ -799,19 +805,19 @@ async function confirmEntry(){
   if(existing)return toast("Ya estás inscrito en esta prueba.");
   const {data:profileCheck,error:profileCheckError}=await supabaseClient.from("profiles").select("id").eq("id",currentUser.id).limit(1);
   if(profileCheckError)return toast(profileCheckError.message);
-  if(!profileCheck||!profileCheck.length)return toast("Tu perfil de piloto no existe en la base de datos. Contacta con administracion para repararlo.");
-  if(!isRegistrationOpen(e))return toast(registrationHasClosed(e)?"Las inscripciones de esta prueba ya estan cerradas.":"Las inscripciones de esta prueba todavia no estan abiertas.");
+  if(!profileCheck||!profileCheck.length)return toast("Tu perfil de piloto no existe en la base de datos. Contacta con administración para repararlo.");
+  if(!isRegistrationOpen(e))return toast(registrationHasClosed(e)?"Las inscripciones de esta prueba ya están cerradas.":"Las inscripciones de esta prueba todavía no están abiertas.");
   const categoryOption=$("categorySelect").selectedOptions[0];
   const needsCodriver=eventNeedsCodriver(e);
   const coNationalityValue=needsCodriver?nationalityValue("coNationality","coNationalityOther"):"";
   const selectedSession=e.sessions.find(s=>s.id===$("sessionSelect").value);
-  if(!sessionIsOpen(selectedSession))return toast("Esta sesion ya no tiene plazas disponibles.");
+  if(!sessionIsOpen(selectedSession))return toast("Esta sesión ya no tiene plazas disponibles.");
   const sr=await checkSrRequirement(e);
   if(!sr.ok)return toast(sr.message);
   const entry={coDriver:needsCodriver?$("coDriver").value.trim():"",coNationality:coNationalityValue,coCcaa:needsCodriver&&$("coNationality").value==="España"?$("coCcaa").value:"",category:categoryOption?categoryOption.textContent:$("categorySelect").value,car:$("carSelect").value,sessionId:$("sessionSelect").value,createdAt:new Date().toISOString(),sessionChangeCount:0,vehicleChangeCount:0};
   if(needsCodriver&&!entry.coDriver||needsCodriver&&!entry.coNationality)return toast("Rellena copiloto y nacionalidad del copiloto.");if(needsCodriver&&entry.coNationality==="España"&&!entry.coCcaa)return toast("Selecciona la comunidad autónoma del copiloto.");
   const {error}=await supabaseClient.from("registrations").insert({event_id:currentEventId,pilot_id:currentUser.id,copiloto:entry.coDriver,nacionalidad_copiloto:entry.coNationality,copiloto_comunidad_autonoma:entry.coCcaa,categoria:entry.category,coche:entry.car,session_id:entry.sessionId});
   if(error)return toast(error.message);
-  saveEntry(currentEventId,entry);await loadMyRegistrations();await loadPublicEvents();toast("Inscripción guardada. Ya puedes ver archivos de tu sesión.");openEvent(currentEventId)
+  saveEntry(currentEventId,entry);await loadMyRegistrations();await loadPublicEvents();toast("Inscripción enviada. Podrás ver los archivos de tu sesión cuando la organización la acepte.");openEvent(currentEventId)
 }
-function openAdmin(){if(!currentUser){toast("Inicia sesión con tu cuenta admin.");showPage("login");return}if(currentUser.role!=="admin"){toast("Acceso denegado. Esta cuenta no es administradora.");showPage("home");return}renderAdmin();showPage("admin")}
+// openAdmin está en admin.js
