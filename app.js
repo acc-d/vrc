@@ -487,9 +487,9 @@ function getLastSessionStart(event){
   if(rawDates.length)return new Date(Math.max(...rawDates.map(d=>d.getTime())));
   return null;
 }
-// En Pruebas no se enseñan aún las de temporadas futuras (p. ej. 2027): se ven en Campeonatos.
+// En Pruebas no se enseñan las de temporadas futuras (p. ej. 2027) hasta que llega su apertura de inscripciones: se ven en Campeonatos.
 function isFutureSeasonEvent(event){return Number(event?.season)>getSpainTime().getFullYear()}
-function isListedUpcomingEvent(event){return isUpcomingEvent(event)&&!isFutureSeasonEvent(event)}
+function isListedUpcomingEvent(event){return isUpcomingEvent(event)&&(!isFutureSeasonEvent(event)||(!!event.registrationOpenRaw&&registrationHasOpened(event)))}
 function isUpcomingEvent(event){
   const last=getLastSessionStart(event);
   // Sin sesiones todavía: se usa la fecha de la prueba del calendario (si la hay) y se oculta 3 días después.
