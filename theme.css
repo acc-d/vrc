@@ -334,3 +334,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   .sr-table td,.rank-table td{display:flex;justify-content:space-between;align-items:center;gap:14px;border:0;padding:6px 12px;text-align:right}
   .sr-table td::before,.rank-table td::before{content:attr(data-label);color:var(--muted);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;text-align:left}
 }
+
+/* ---------- Mi equipo: tablón y gestión ---------- */
+.team-board,.team-manage{border:1px solid var(--border);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.team-board-list{display:grid;gap:4px;max-height:420px;overflow:auto}
+.team-msg{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px}
+.team-msg.pinned{background:rgba(255,90,31,.08)}
+.team-msg-main{flex:1;min-width:0}
+.team-msg-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.team-msg-head small,.team-board-note{color:var(--muted);font-weight:600}
+.team-msg p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.team-board-form{display:flex;gap:10px;align-items:flex-end;margin:12px 0 6px}
+.team-board-form textarea{flex:1;min-width:0;min-height:52px;resize:vertical}
+.team-manage summary{cursor:pointer;font-weight:900}
+.team-manage h4{margin:18px 0 8px}
+@media(max-width:600px){.team-msg{flex-wrap:wrap}.team-msg .request-actions{width:100%;justify-content:flex-end}}

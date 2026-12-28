@@ -212,6 +212,7 @@ async function renderProfileHub(){
       ?`<img src="${escHtml(team.logo)}" alt="" onerror="this.style.display='none'"><span><b>${escHtml(team.name)}</b><small>${escHtml(team.sede||'')}${lic?` · Licencia ${escHtml(lic)}`:''}</small></span>`
       :(currentTeamName()?`<span><b>${escHtml(currentTeamName())}</b><small>Equipo escrito a mano: no está en la lista oficial.</small></span>`:`<span><b>Sin equipo</b><small>Elige uno de la lista y envía tu solicitud, o crea tu propio equipo.</small></span>`);
     renderProfileTeamRequests();
+    renderTeamHub();
     loadMyTeamRequests().then(renderProfileTeamRequests);
   }
   try{
@@ -422,6 +423,8 @@ const SR_CLASSES=[
 // Color para pintar sobre fondo oscuro (el negro de Pro no se vería): Pro usa dorado.
 const srRing=c=>c.key==='PRO'?'#ffd166':c.color;
 const SR_RULES={start:2.5,max:4.99,promote:4.0,demote:1.0,finish:0.5,ab:-0.4,np:-0.8,
+  // Extra por podio (1º, 2º, 3º) en la general o en la categoría: cuenta la mejor de las dos, no se suman.
+  podium:[0.3,0.2,0.1],podiumFrom:Date.parse('2026-12-18T00:00:00+01:00'), // desde el Princesa de Asturias, incluido
   // Reinicio general del SR: todo lo anterior a esta fecha no cuenta (todos empiezan en Rookie · 2.50).
   resetAt:Date.parse('2026-11-11T18:25:00+01:00')};
 const SR_LAST=SR_CLASSES.length-1;
@@ -437,9 +440,15 @@ function srOutcome(...values){
   if(vals.includes('NP'))return 'np';
   return null;
 }
+function srPodiumPlace(entry){
+  if(entry.kind==='adjust'||entry.outcome!=='finish'||!(entry.date>=SR_RULES.podiumFrom))return 0;
+  const best=Math.min(...[entry.general,entry.category].map(v=>parseStandingPosition(v)||Infinity));
+  return best<=SR_RULES.podium.length?best:0;
+}
 function srDelta(entry){
   if(entry.kind==='adjust')return entry.delta;
-  return entry.outcome==='finish'?SR_RULES.finish:entry.outcome==='ab'?SR_RULES.ab:SR_RULES.np;
+  const place=srPodiumPlace(entry);
+  return entry.outcome==='finish'?round2(SR_RULES.finish+(place?SR_RULES.podium[place-1]:0)):entry.outcome==='ab'?SR_RULES.ab:SR_RULES.np;
 }
 /* Aplica los movimientos en orden cronológico y devuelve licencia final + línea de tiempo */
 function srCompute(entries){
@@ -552,6 +561,7 @@ function srWarning(res){
 function srRulesTable(){
   return `<table class="sr-rules"><tbody>
     <tr><td>Prueba terminada</td><td class="pos">${fmtSigned(SR_RULES.finish)}</td></tr>
+    <tr><td>Extra por podio (1º / 2º / 3º), en general o categoría, desde el Princesa de Asturias</td><td class="pos">${SR_RULES.podium.map(fmtSigned).join(' / ')}</td></tr>
     <tr><td>Abandono (AB)</td><td class="neg">${fmtSigned(SR_RULES.ab)}</td></tr>
     <tr><td>Inscrito y no presentado (NP)</td><td class="neg">${fmtSigned(SR_RULES.np)}</td></tr>
     <tr><td>Sanción o ajuste de la organización</td><td>según el caso</td></tr>
@@ -566,7 +576,7 @@ function srTimelineRows(res){
   const rows=res.timeline.filter(t=>!t.preReset);
   if(!rows.length)return `<tr><td colspan="5" class="empty">Todavía no hay pruebas puntuables. Cuando termines tu primera prueba aparecerá aquí.</td></tr>`;
   return rows.reverse().map(t=>{
-    const label=t.kind==='adjust'?`<span class="chip adj">Ajuste</span>`:t.outcome==='finish'?`<span class="chip ok">Terminada</span>`:t.outcome==='ab'?`<span class="chip bad">Abandono</span>`:`<span class="chip bad">No presentado</span>`;
+    const label=t.kind==='adjust'?`<span class="chip adj">Ajuste</span>`:t.outcome==='finish'?`<span class="chip ok">Terminada</span>${srPodiumPlace(t)?` <span class="chip up">🏆 Podio</span>`:''}`:t.outcome==='ab'?`<span class="chip bad">Abandono</span>`:`<span class="chip bad">No presentado</span>`;
     const change=t.change==='up'?`<span class="chip up">⬆ Ascenso a ${SR_CLASSES[t.clsAfter].name}</span>`:t.change==='down'?`<span class="chip down">⬇ Descenso a ${SR_CLASSES[t.clsAfter].name}</span>`:'';
     return `<tr><td data-label="Fecha">${escHtml(shortDate(t.date))}</td>
       <td data-label="Prueba"><b>${escHtml(t.name)}</b>${t.meta?`<br><small>${escHtml(t.meta)}</small>`:''}${t.reason?`<br><small>${escHtml(t.reason)}</small>`:''}</td>
@@ -680,7 +690,7 @@ async function adminSafety(){
   body.innerHTML=`<div class="team-admin-layout">
     <div class="admin-box">
       <h3>🛡 Ajuste manual de Safety Rating</h3>
-      <div class="admin-help">El SR se calcula solo con los resultados (terminada ${fmtSigned(SR_RULES.finish)}, abandono ${fmtSigned(SR_RULES.ab)}, NP ${fmtSigned(SR_RULES.np)}). Aquí puedes <b>sancionar</b> (valor negativo) o <b>premiar</b> (positivo) a un piloto; el motivo lo verá él en su historial.</div>
+      <div class="admin-help">El SR se calcula solo con los resultados (terminada ${fmtSigned(SR_RULES.finish)}, podio ${SR_RULES.podium.map(fmtSigned).join(' / ')} extra, abandono ${fmtSigned(SR_RULES.ab)}, NP ${fmtSigned(SR_RULES.np)}). Aquí puedes <b>sancionar</b> (valor negativo) o <b>premiar</b> (positivo) a un piloto; el motivo lo verá él en su historial.</div>
       <div class="form-grid">
         <div class="field full"><label>Piloto</label><select id="admSrPilot"><option value="">Selecciona piloto</option>${options}</select></div>
         <div class="field"><label>Ajuste de SR (ej. -0.50 o 0.25)</label><input id="admSrDelta" type="number" step="0.05" placeholder="-0.50"></div>
