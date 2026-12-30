@@ -41,6 +41,7 @@ function onPageShown(id){
   else if(id==='licenses')renderLicensesPage();
   else if(id==='createTeam')renderCreateTeamForm();
   else if(id==='championships')renderChampionshipsPage();
+  else if(id==='champions')loadChampionsPage();
   if(typeof afterPageShown==='function')afterPageShown(id);
 }
 

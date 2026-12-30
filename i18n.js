@@ -53,6 +53,15 @@ const DICT={
 'Mi cuenta':'My account',
 'Cerrar':'Close',
 
+/* ---------- Salón de campeones ---------- */
+'Salón de campeones':'Hall of champions',
+'Los ganadores de cada temporada':'The winners of every season',
+'Los campeones de cada categoría y el coche con el que lo consiguieron.':'The champions of every category and the car they won it with.',
+'Cargando campeones...':'Loading champions...',
+'No se pudieron cargar los campeones. Inténtalo de nuevo en un momento.':'Champions could not be loaded. Please try again in a moment.',
+'Vitrinas por estrenar':'Display cases waiting to be filled',
+'Todavía no hay campeones publicados de esta temporada.':'No champions have been published for this season yet.',
+
 /* ---------- Portada ---------- */
 'El campeonato definitivo para competir, inscribirte en pruebas, seguir eventos y formar parte de equipos de la comunidad.':'The ultimate championship to compete, enter rallies, follow events and join community teams.',
 'Ver pruebas':'View rallies',

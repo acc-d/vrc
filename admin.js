@@ -20,6 +20,7 @@ function renderAdmin(){
         <div class="admin-tabs">
           <button class="admin-tab active" data-admin-tab="events" onclick="adminTab('events')">Eventos</button>
           <button class="admin-tab" data-admin-tab="championships" onclick="adminTab('championships')">Campeonatos</button>
+          <button class="admin-tab" data-admin-tab="champions" onclick="adminTab('champions')">Campeones</button>
           <button class="admin-tab" data-admin-tab="sessions" onclick="adminTab('sessions')">Sesiones</button>
           <button class="admin-tab" data-admin-tab="registrations" onclick="adminTab('registrations')">Inscripciones</button><button class="admin-tab" data-admin-tab="classifications" onclick="adminTab('classifications')">Clasificaciones</button>
           <button class="admin-tab" data-admin-tab="cars" onclick="adminTab('cars')">Coches</button>
@@ -35,7 +36,7 @@ function renderAdmin(){
     </div>`;
 }
 function adminSetActive(tab){document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab))}
-async function adminTab(tab){if(!adminGuard())return;adminSetActive(tab);if(tab==='events')return adminEvents();if(tab==='championships')return adminChampionships();if(tab==='sessions')return adminSessions();if(tab==='registrations')return adminRegistrations();if(tab==='classifications')return adminClassifications();if(tab==='cars')return adminCars();if(tab==='categories')return adminCategories();if(tab==='files')return adminFiles();if(tab==='downloads')return adminDownloadLogs();if(tab==='teams')return adminTeams();if(tab==='licenses')return adminLicenseRequests();if(tab==='news')return adminNews();if(tab==='safety')return adminSafety()}
+async function adminTab(tab){if(!adminGuard())return;adminSetActive(tab);if(tab==='events')return adminEvents();if(tab==='championships')return adminChampionships();if(tab==='champions')return adminChampions();if(tab==='sessions')return adminSessions();if(tab==='registrations')return adminRegistrations();if(tab==='classifications')return adminClassifications();if(tab==='cars')return adminCars();if(tab==='categories')return adminCategories();if(tab==='files')return adminFiles();if(tab==='downloads')return adminDownloadLogs();if(tab==='teams')return adminTeams();if(tab==='licenses')return adminLicenseRequests();if(tab==='news')return adminNews();if(tab==='safety')return adminSafety()}
 async function withTimeout(promise, ms=9000, label='consulta'){
   let timer;
   const timeout = new Promise((_, reject) => {
