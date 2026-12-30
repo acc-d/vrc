@@ -253,6 +253,13 @@ function renderChampionshipsList(){
       <span class="champ-cta">Ver calendario →</span>
     </button>`}).join('')}</div>`;
 }
+/* Reglamentos: solo enlaces, uno por línea ("Título | https://..."). Sin enlace válido, url queda vacía. */
+function championshipRules(text){
+  return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(line=>{
+    const m=line.match(/^(.*?)\s*\|?\s*(https?:\/\/[^\s|]+)$/i);
+    return {line,title:m?.[1]||'Reglamento',url:m?.[2]||''};
+  });
+}
 function openChampionshipDetail(id){champPage.selected=id;renderChampionshipDetail(id);window.scrollTo({top:0,behavior:'smooth'})}
 function closeChampionshipDetail(){champPage.selected='';$('championships')?.classList.remove('detail-open');renderChampionshipsList()}
 function renderChampionshipDetail(id){
@@ -270,6 +277,7 @@ function renderChampionshipDetail(id){
       <span class="cal-side"><span class="cal-status">${st.label}</span><button class="pill-btn${st.key==='next'||st.key==='live'?' primary':''}" onclick="openEvent('${escHtml(e.id)}')">Ver prueba</button></span>
     </div>`;
   }).join('');
+  const rules=championshipRules(c.reglamentos).filter(r=>r.url).map(r=>`<div class="rule-row"><b>${escHtml(r.title)}</b><a class="pill-btn" href="${escHtml(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escHtml(t('Abrir')+': '+t(r.title))}">Abrir</a></div>`).join('');
   box.innerHTML=`<button class="ghost-btn champ-back" onclick="closeChampionshipDetail()">← Todos los campeonatos</button>
   <div class="champ-hero">
     ${logo?`<div class="champ-hero-logo"><img src="${escHtml(logo)}" alt="${escHtml(c.nombre||'')}" onerror="this.parentElement.remove()"></div>`:''}
@@ -279,8 +287,10 @@ function renderChampionshipDetail(id){
     </div>
   </div>
   <div class="champ-detail${calendar?' has-poster':''}">
-    <div class="panel"><div class="panel-head"><div class="panel-title">📅 Calendario</div><div class="panel-kicker">Horario de tu zona horaria</div></div>
+    <div class="champ-main"><div class="panel"><div class="panel-head"><div class="panel-title">📅 Calendario</div><div class="panel-kicker">Horario de tu zona horaria</div></div>
       <div class="panel-body">${rows||'<p class="empty">El calendario de este campeonato todavía no está publicado.</p>'}</div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">📘 Reglamentos</div></div>
+      <div class="panel-body">${rules||'<p class="empty">Los reglamentos de este campeonato todavía no están publicados.</p>'}</div></div></div>
     ${calendar?`<a class="champ-poster" href="${escHtml(calendar)}" target="_blank" rel="noopener noreferrer"><img src="${escHtml(calendar)}" alt="Calendario ${escHtml(c.nombre||'')}" loading="lazy"></a>`:''}
   </div>`;
 }

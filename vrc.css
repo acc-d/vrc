@@ -233,6 +233,11 @@ body{background:var(--bg);background-attachment:scroll;min-height:100vh}
 .champ-poster img{display:block;width:100%;height:auto}
 .cal-row{display:grid;grid-template-columns:34px 64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
 .cal-row:first-child{border-top:0}
+.champ-main{display:grid;gap:22px;min-width:0}
+.rule-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.rule-row:first-child{border-top:0}
+.rule-row b{min-width:0;overflow-wrap:anywhere;color:var(--text-strong)}
+.rule-row .pill-btn{flex:none;text-decoration:none}
 .cal-num{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--surface-3);font-weight:900;color:var(--text-soft)}
 .cal-date{display:grid;justify-items:center;padding:8px 4px;border-radius:14px;background:var(--ink);color:#fff;line-height:1}
 .cal-date b{font-size:24px}
